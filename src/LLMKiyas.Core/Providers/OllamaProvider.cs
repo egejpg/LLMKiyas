@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -78,7 +79,7 @@ public sealed class OllamaProvider(ProviderInfo info, HttpClient http, string? b
     {
         var message = base.DescribeError(status, body);
         if (status == HttpStatusCode.NotFound && body.Contains("not found", StringComparison.OrdinalIgnoreCase))
-            message += " — Modeli indirmek için terminalde: ollama pull <model-adı>";
+            message += Loc.T("Error.OllamaPull");
         return message;
     }
 

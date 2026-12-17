@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LLMKiyas.Core.Comparison;
 using LLMKiyas.Core.Export;
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Providers;
 using LLMKiyas.Core.Storage;
 using LLMKiyas.Core.Templates;
@@ -50,6 +51,7 @@ public sealed partial class MainViewModel : ObservableObject
         ReloadTemplates();
         UpdateLayout(s.WindowWidth);
         StatusText = BuildReadyStatus();
+        Loc.LanguageChanged += (_, _) => OnLanguageChanged();
     }
 
     public ObservableCollection<PanelViewModel> Panels { get; } = [];
@@ -88,7 +90,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsStackedLayout => PanelColumns == 1;
 
-    public string TemperatureText => Temperature.ToString("0.0");
+    public string TemperatureText => Temperature.ToString("0.0", Loc.Culture);
+
+    /// <summary>Araç çubuğundaki dil düğmesinde görünen kod.</summary>
+    public string LanguageCode => Loc.Language == AppLanguage.English ? "EN" : "TR";
 
     partial void OnTemperatureChanged(double value)
     {
@@ -107,7 +112,7 @@ public sealed partial class MainViewModel : ObservableObject
         Prompt = value.Prompt;
         SystemPrompt = value.SystemPrompt ?? "";
         IsSystemPromptExpanded = !string.IsNullOrWhiteSpace(SystemPrompt);
-        StatusText = $"Şablon yüklendi: {value.DisplayName}";
+        StatusText = Loc.T("Main.TemplateLoaded", value.DisplayName);
     }
 
     // ---------------- Düzen ----------------
@@ -137,8 +142,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         var missing = active.Where(p => !_services.HasApiKey(p.SelectedProvider)).Select(p => p.SelectedProvider.DisplayName).Distinct().ToList();
         if (missing.Count > 0 &&
-            !Dialogs.Confirm($"Şu sağlayıcılar için API anahtarı girilmemiş: {string.Join(", ", missing)}.\n\n" +
-                             "Bu paneller hata verecek. Yine de devam edilsin mi?\n(Anahtarları Ayarlar penceresinden ekleyebilirsiniz.)"))
+            !Dialogs.Confirm(Loc.T("Main.MissingKeysConfirm", string.Join(", ", missing))))
         {
             return;
         }
@@ -147,7 +151,7 @@ public sealed partial class MainViewModel : ObservableObject
         var request = BuildRequest();
         _runCts = new CancellationTokenSource();
         IsRunning = true;
-        StatusText = $"{active.Count} modele gönderiliyor…";
+        StatusText = Loc.T("Main.Sending", active.Count);
 
         try
         {
@@ -171,13 +175,13 @@ public sealed partial class MainViewModel : ObservableObject
 
             var ok = record.Results.Count(r => r.Status == RunStatus.Completed);
             StatusText = _runCts.IsCancellationRequested
-                ? $"Durduruldu. {ok}/{active.Count} model tamamlandı."
-                : $"Bitti: {ok}/{active.Count} model başarılı · {DateTime.Now:HH:mm:ss}";
+                ? Loc.T("Main.StoppedSummary", ok, active.Count)
+                : Loc.T("Main.DoneSummary", ok, active.Count, DateTime.Now);
         }
         catch (Exception ex)
         {
             Logger.Log("Karşılaştırma hatası", ex);
-            StatusText = $"Hata: {ex.Message}";
+            StatusText = Loc.T("Main.Error", ex.Message);
         }
         finally
         {
@@ -191,7 +195,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var result = await panel.RunAsync(request, timeout, ct);
         var running = Panels.Count(p => p.IsBusy);
-        if (running > 0) StatusText = $"{panel.Title} bitti · {running} model hâlâ çalışıyor…";
+        if (running > 0) StatusText = Loc.T("Main.PanelDone", panel.Title, running);
         return result;
     }
 
@@ -210,7 +214,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void Stop()
     {
         _runCts?.Cancel();
-        StatusText = "Durduruluyor…";
+        StatusText = Loc.T("Main.Stopping");
     }
 
     /// <summary>Tek bir paneli mevcut prompt ile tekrar çalıştırır ve geçmişteki kaydı günceller.</summary>
@@ -219,7 +223,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (IsRunning) return;
         if (string.IsNullOrWhiteSpace(Prompt))
         {
-            Dialogs.Info("Önce bir prompt yazın.");
+            Dialogs.Info(Loc.T("Main.WritePromptFirst"));
             return;
         }
 
@@ -227,7 +231,7 @@ public sealed partial class MainViewModel : ObservableObject
         var request = BuildRequest();
         _runCts = new CancellationTokenSource();
         IsRunning = true;
-        StatusText = $"{panel.Title} tekrar çalıştırılıyor…";
+        StatusText = Loc.T("Main.Retrying", panel.Title);
         try
         {
             panel.IsEnabled = true;
@@ -252,7 +256,7 @@ public sealed partial class MainViewModel : ObservableObject
             LastComparison = record;
             MarkWinners();
             SaveToHistory(record);
-            StatusText = $"{panel.Title} yeniden çalıştırıldı · {panel.StatusText}";
+            StatusText = Loc.T("Main.Retried", panel.Title, panel.StatusText);
         }
         finally
         {
@@ -287,7 +291,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             Logger.Log("Geçmiş kaydedilemedi", ex);
-            StatusText = $"Geçmişe kaydedilemedi: {ex.Message}";
+            StatusText = Loc.T("Main.HistorySaveFailed", ex.Message);
         }
     }
 
@@ -326,12 +330,12 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             ComparisonExporter.ExportToFile(records, format, path);
-            if (Dialogs.Confirm($"Kaydedildi:\n{path}\n\nDosya şimdi açılsın mı?"))
+            if (Dialogs.Confirm(Loc.T("Export.SavedOpen", path)))
                 Dialogs.OpenUrl(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Dialogs.Error($"Dosya kaydedilemedi:\n{ex.Message}");
+            Dialogs.Error(Loc.T("Export.SaveFailed", ex.Message));
         }
     }
 
@@ -351,15 +355,15 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Prompt))
         {
-            Dialogs.Info("Şablon olarak kaydetmek için önce bir prompt yazın.");
+            Dialogs.Info(Loc.T("Templates.NeedPrompt"));
             return;
         }
-        var name = Dialogs.AskText("Şablon adı:", SelectedTemplate is { IsBuiltIn: false } t ? t.Name : "")?.Trim();
+        var name = Dialogs.AskText(Loc.T("Templates.AskName"), SelectedTemplate is { IsBuiltIn: false } t ? t.Name : "")?.Trim();
         if (string.IsNullOrEmpty(name)) return;
 
         var user = _services.Templates.LoadUserTemplates();
         var existing = user.FindIndex(x => string.Equals(x.Name, name, StringComparison.CurrentCultureIgnoreCase));
-        if (existing >= 0 && !Dialogs.Confirm($"\"{name}\" adlı şablon zaten var. Üzerine yazılsın mı?")) return;
+        if (existing >= 0 && !Dialogs.Confirm(Loc.T("Templates.OverwriteConfirm", name))) return;
 
         var template = new PromptTemplate
         {
@@ -374,11 +378,11 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _services.Templates.SaveUserTemplates(user);
             ReloadTemplates(name);
-            StatusText = $"Şablon kaydedildi: {name}";
+            StatusText = Loc.T("Templates.Saved", name);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Dialogs.Error($"Şablon kaydedilemedi:\n{ex.Message}");
+            Dialogs.Error(Loc.T("Templates.SaveFailed", ex.Message));
         }
     }
 
@@ -388,12 +392,12 @@ public sealed partial class MainViewModel : ObservableObject
     private void DeleteTemplate()
     {
         if (SelectedTemplate is not { IsBuiltIn: false } t) return;
-        if (!Dialogs.Confirm($"\"{t.Name}\" şablonu silinsin mi?")) return;
+        if (!Dialogs.Confirm(Loc.T("Templates.DeleteConfirm", t.Name))) return;
         var user = _services.Templates.LoadUserTemplates();
         user.RemoveAll(x => x.Name == t.Name);
         _services.Templates.SaveUserTemplates(user);
         ReloadTemplates();
-        StatusText = $"Şablon silindi: {t.Name}";
+        StatusText = Loc.T("Templates.Deleted", t.Name);
     }
 
     // ---------------- Pencereler ----------------
@@ -410,7 +414,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsDarkTheme = _services.Settings.Theme == AppTheme.Dark;
         UpdateLayout(_windowWidth);
         foreach (var p in Panels) p.RefreshProviderHint();
-        StatusText = "Ayarlar kaydedildi.";
+        StatusText = Loc.T("Main.SettingsSaved");
     }
 
     [RelayCommand]
@@ -463,7 +467,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             LastComparison = record;
             MarkWinners();
-            StatusText = $"Geçmişten yüklendi: {record.CreatedAt:dd.MM.yyyy HH:mm}";
+            StatusText = Loc.T("Main.LoadedFromHistory", record.CreatedAtText);
         }
     }
 
@@ -474,6 +478,33 @@ public sealed partial class MainViewModel : ObservableObject
         ThemeService.Apply(_services.Settings.Theme);
         IsDarkTheme = _services.Settings.Theme == AppTheme.Dark;
         _services.SaveSettings();
+    }
+
+    [RelayCommand]
+    private void ToggleLanguage()
+    {
+        var next = Loc.Language == AppLanguage.English ? AppLanguage.Turkish : AppLanguage.English;
+        _services.Settings.Language = next;
+        _services.SaveSettings();
+        Loc.Language = next; // LanguageChanged → OnLanguageChanged
+    }
+
+    /// <summary>Dil değişince kodda üretilen metinleri ve şablon listesini yeni dile göre yeniler.</summary>
+    private void OnLanguageChanged()
+    {
+        // Seçili hazır şablon hiç değiştirilmeden duruyorsa, yeni dildeki karşılığı yüklenir (prompt da çevrilir).
+        var old = SelectedTemplate;
+        var oldIndex = old is { IsBuiltIn: true } ? Templates.IndexOf(old) : -1;
+        var untouched = old is not null && Prompt == old.Prompt && SystemPrompt == (old.SystemPrompt ?? "");
+
+        ReloadTemplates(old is { IsBuiltIn: false } ? old.Name : null);
+        if (oldIndex >= 0 && untouched && !IsRunning && oldIndex < Templates.Count && Templates[oldIndex].IsBuiltIn)
+            SelectedTemplate = Templates[oldIndex];
+
+        OnPropertyChanged(nameof(TemperatureText));
+        OnPropertyChanged(nameof(LanguageCode));
+        foreach (var p in Panels) p.RefreshTexts();
+        if (!IsRunning) StatusText = Loc.T("Main.LanguageChanged");
     }
 
     [RelayCommand]
@@ -513,7 +544,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var configured = ProviderCatalog.All.Count(p => p.RequiresApiKey && _services.HasApiKey(p));
         return configured == 0
-            ? "Hazır · Başlamak için Ayarlar'dan en az bir API anahtarı girin ya da Ollama'yı kullanın."
-            : $"Hazır · {configured} sağlayıcı için API anahtarı kayıtlı · Göndermek için Ctrl+Enter";
+            ? Loc.T("Main.ReadyNoKeys")
+            : Loc.T("Main.ReadyWithKeys", configured);
     }
 }

@@ -14,5 +14,10 @@
     <InternalsVisibleTo Include="LLMKiyas.Tests" />
   </ItemGroup>
 
+  <!-- Arayüz çevirileri (Türkçe / İngilizce) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\*.json" LogicalName="LLMKiyas.Core.Localization.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
 

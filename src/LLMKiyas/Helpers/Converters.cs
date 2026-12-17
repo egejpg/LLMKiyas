@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using LLMKiyas.Core.Export;
 
 namespace LLMKiyas.Helpers;
 
@@ -94,12 +95,13 @@ public sealed class ResultMetricsTextConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is not LLMKiyas.Core.Comparison.ResultRecord r) return "";
-        return $"İlk token {LLMKiyas.Core.Export.ComparisonExporter.FormatMs(r.TtftMs)} · " +
-               $"Toplam {LLMKiyas.Core.Export.ComparisonExporter.FormatMs(r.TotalMs)} · " +
-               $"{LLMKiyas.Core.Export.ComparisonExporter.FormatTokens(r.InputTokens, r.TokensEstimated)} → " +
-               $"{LLMKiyas.Core.Export.ComparisonExporter.FormatTokens(r.OutputTokens, r.TokensEstimated)} token · " +
-               $"{LLMKiyas.Core.Export.ComparisonExporter.FormatTps(r.TokensPerSecond)} · " +
-               $"{(r.CostUsd is null ? "Fiyat yok" : LLMKiyas.Core.Export.ComparisonExporter.FormatCost(r.CostUsd))}";
+        return LLMKiyas.Core.Localization.Loc.T("History.MetricsLine",
+            ComparisonExporter.FormatMs(r.TtftMs),
+            ComparisonExporter.FormatMs(r.TotalMs),
+            ComparisonExporter.FormatTokens(r.InputTokens, r.TokensEstimated),
+            ComparisonExporter.FormatTokens(r.OutputTokens, r.TokensEstimated),
+            ComparisonExporter.FormatTps(r.TokensPerSecond),
+            r.CostUsd is null ? LLMKiyas.Core.Localization.Loc.T("Cost.None") : ComparisonExporter.FormatCost(r.CostUsd));
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

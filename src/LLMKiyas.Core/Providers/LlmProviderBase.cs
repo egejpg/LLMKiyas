@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
@@ -42,7 +43,7 @@ public abstract class LlmProviderBase : ILlmProvider
     protected void EnsureApiKey()
     {
         if (Info.RequiresApiKey && ApiKey is null)
-            throw new LlmException($"{Info.DisplayName} için API anahtarı girilmemiş. Ayarlar > API Anahtarları bölümünden ekleyin.");
+            throw new LlmException(Loc.T("Error.NoApiKey", Info.DisplayName));
     }
 
     protected static StringContent JsonContent(JsonNode body) =>
@@ -62,9 +63,9 @@ public abstract class LlmProviderBase : ILlmProvider
         catch (HttpRequestException ex)
         {
             var hint = Info.IsLocal
-                ? $" {Info.DisplayName} çalışıyor mu? Adres: {BaseUrl}"
-                : " İnternet bağlantınızı kontrol edin.";
-            throw new LlmException($"Sunucuya bağlanılamadı.{hint} ({ex.Message})", null, ex);
+                ? Loc.T("Error.LocalNotRunning", Info.DisplayName, BaseUrl)
+                : Loc.T("Error.CheckInternet");
+            throw new LlmException(Loc.T("Error.CannotConnect", hint, ex.Message), null, ex);
         }
 
         if (response.IsSuccessStatusCode)
@@ -78,21 +79,15 @@ public abstract class LlmProviderBase : ILlmProvider
         throw new LlmException(DescribeError(response.StatusCode, body), status);
     }
 
-    /// <summary>HTTP hata kodunu ve gövdesini Türkçe, anlaşılır bir mesaja çevirir.</summary>
+    /// <summary>HTTP hata kodunu ve gövdesini etkin dilde anlaşılır bir mesaja çevirir.</summary>
     protected virtual string DescribeError(HttpStatusCode status, string body)
     {
         var apiMessage = ExtractErrorMessage(body);
         var hint = (int)status switch
         {
-            400 => "İstek geçersiz",
-            401 => "API anahtarı geçersiz",
-            403 => "Erişim reddedildi (anahtar yetkisi/bölge kısıtı)",
-            404 => "Bulunamadı (model adı veya adres hatalı olabilir)",
-            408 => "Sunucu zaman aşımı",
-            413 => "İstek çok büyük",
-            429 => "Hız veya kota sınırı aşıldı, biraz bekleyip tekrar deneyin",
-            >= 500 => "Sağlayıcı sunucusunda hata",
-            _ => "İstek başarısız",
+            400 or 401 or 403 or 404 or 408 or 413 or 429 => Loc.T($"Error.Http{(int)status}"),
+            >= 500 => Loc.T("Error.Http5xx"),
+            _ => Loc.T("Error.HttpOther"),
         };
         return string.IsNullOrWhiteSpace(apiMessage)
             ? $"{hint} (HTTP {(int)status})."

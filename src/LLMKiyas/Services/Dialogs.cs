@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Views;
 using Microsoft.Win32;
 
@@ -57,7 +58,7 @@ public static class Dialogs
         }
         catch (Exception ex)
         {
-            Error($"Açılamadı: {url}\n{ex.Message}");
+            Error(Loc.T("Common.OpenFailed", url, ex.Message));
         }
     }
 }

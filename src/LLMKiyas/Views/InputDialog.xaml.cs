@@ -9,6 +9,7 @@ public partial class InputDialog : Window
     {
         InitializeComponent();
         ThemeMode = Application.Current.ThemeMode;
+        Helpers.LocalizationSource.ApplyTo(this);
         QuestionText.Text = question;
         ValueBox.Text = initialValue;
         Loaded += (_, _) =>

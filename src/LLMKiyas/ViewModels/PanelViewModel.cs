@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LLMKiyas.Core.Comparison;
 using LLMKiyas.Core.Export;
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Providers;
 using LLMKiyas.Core.Storage;
 using LLMKiyas.Services;
@@ -36,6 +37,10 @@ public sealed partial class PanelViewModel : ObservableObject
     private readonly Dictionary<string, IReadOnlyList<string>> _fetchedModels = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _modelFetchCts;
 
+    // Bilgi notu çeviri anahtarıyla saklanır ki dil değişince yeniden yazılabilsin.
+    private string? _noticeKey;
+    private object?[] _noticeArgs = [];
+
     public PanelViewModel(int slot, AppServices services, PanelConfig config)
     {
         Slot = slot;
@@ -50,7 +55,7 @@ public sealed partial class PanelViewModel : ObservableObject
     }
 
     public int Slot { get; }
-    public string Title => $"Panel {Slot}";
+    public string Title => Loc.T("Panel.Title", Slot);
     public IReadOnlyList<ProviderInfo> Providers => ProviderCatalog.All;
     public ObservableCollection<string> ModelSuggestions { get; } = [];
 
@@ -90,19 +95,19 @@ public sealed partial class PanelViewModel : ObservableObject
 
     public string StatusText => State switch
     {
-        PanelState.Idle => IsEnabled ? "Hazır" : "Devre dışı",
-        PanelState.Waiting => "Yanıt bekleniyor…",
-        PanelState.Thinking => "Model düşünüyor…",
-        PanelState.Streaming => "Yazıyor…",
-        PanelState.Completed => "Tamamlandı",
-        PanelState.Error => "Hata",
-        PanelState.Cancelled => "Durduruldu",
+        PanelState.Idle => Loc.T(IsEnabled ? "State.Idle" : "State.Disabled"),
+        PanelState.Waiting => Loc.T("State.Waiting"),
+        PanelState.Thinking => Loc.T("State.Thinking"),
+        PanelState.Streaming => Loc.T("State.Streaming"),
+        PanelState.Completed => Loc.T("State.Completed"),
+        PanelState.Error => Loc.T("State.Error"),
+        PanelState.Cancelled => Loc.T("State.Cancelled"),
         _ => "",
     };
 
     public string ProviderHint => SelectedProvider.IsLocal
-        ? $"Yerel sunucu: {_services.Settings.GetBaseUrl(SelectedProvider)}"
-        : _services.HasApiKey(SelectedProvider) ? SelectedProvider.Description : "⚠ API anahtarı girilmemiş — Ayarlar'dan ekleyin.";
+        ? Loc.T("Panel.LocalServer", _services.Settings.GetBaseUrl(SelectedProvider))
+        : _services.HasApiKey(SelectedProvider) ? SelectedProvider.Description : Loc.T("Panel.NoKeyHint");
 
     public bool ProviderNeedsKey => !_services.HasApiKey(SelectedProvider);
 
@@ -117,6 +122,23 @@ public sealed partial class PanelViewModel : ObservableObject
 
     partial void OnIsEnabledChanged(bool value) => OnPropertyChanged(nameof(StatusText));
     partial void OnReasoningTextChanged(string value) => OnPropertyChanged(nameof(HasReasoning));
+
+    /// <summary>Dil değişince kodda üretilen metinleri (durum, ipucu, ölçümler, bilgi notu) yeniden yazar.</summary>
+    public void RefreshTexts()
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(StatusText));
+        RefreshProviderHint();
+        if (LastResult is not null && !IsBusy) ShowMetrics(LastResult);
+        if (_noticeKey is not null) Notice = Loc.T(_noticeKey, _noticeArgs);
+    }
+
+    private void SetNotice(string? key, params object?[] args)
+    {
+        _noticeKey = key;
+        _noticeArgs = args;
+        Notice = key is null ? null : Loc.T(key, args);
+    }
 
     public void RefreshProviderHint()
     {
@@ -158,26 +180,26 @@ public sealed partial class PanelViewModel : ObservableObject
             var models = await provider.ListModelsAsync(_modelFetchCts.Token);
             if (models.Count == 0)
             {
-                Dialogs.Info($"{SelectedProvider.DisplayName} hiç model döndürmedi." +
-                             (SelectedProvider.Id == ProviderCatalog.Ollama.Id ? "\n\nTerminalde örneğin şunu çalıştırın:  ollama pull llama3.2" : ""));
+                Dialogs.Info(Loc.T("Panel.NoModelsReturned", SelectedProvider.DisplayName) +
+                             (SelectedProvider.Id == ProviderCatalog.Ollama.Id ? "\n\n" + Loc.T("Panel.OllamaPullHint") : ""));
                 return;
             }
             _fetchedModels[SelectedProvider.Id] = models;
             RefreshSuggestions();
-            Notice = $"{models.Count} model bulundu. Listeden seçebilirsiniz.";
+            SetNotice("Panel.ModelsFound", models.Count);
         }
         catch (OperationCanceledException)
         {
-            Dialogs.Error("Model listesi alınamadı: zaman aşımı.");
+            Dialogs.Error(Loc.T("Panel.ModelListTimeout"));
         }
         catch (LlmException ex)
         {
-            Dialogs.Error($"Model listesi alınamadı.\n\n{ex.Message}");
+            Dialogs.Error(Loc.T("Panel.ModelListFailed", ex.Message));
         }
         catch (Exception ex)
         {
             Logger.Log("Model listesi hatası", ex);
-            Dialogs.Error($"Model listesi alınamadı.\n\n{ex.Message}");
+            Dialogs.Error(Loc.T("Panel.ModelListFailed", ex.Message));
         }
         finally
         {
@@ -193,12 +215,12 @@ public sealed partial class PanelViewModel : ObservableObject
         try
         {
             Clipboard.SetText(text);
-            Notice = "Yanıt panoya kopyalandı.";
+            SetNotice("Panel.Copied");
         }
         catch (Exception ex)
         {
             // Pano başka bir uygulama tarafından kilitliyse
-            Notice = $"Kopyalanamadı: {ex.Message}";
+            SetNotice("Panel.CopyFailed", ex.Message);
         }
     }
 
@@ -215,7 +237,7 @@ public sealed partial class PanelViewModel : ObservableObject
         ResponseText = "";
         ReasoningText = "";
         ErrorMessage = null;
-        Notice = null;
+        SetNotice(null);
         ElapsedText = "";
         TtftText = TotalText = TokensText = SpeedText = CostText = "—";
         IsFastest = IsQuickestStart = IsCheapest = false;
@@ -230,7 +252,7 @@ public sealed partial class PanelViewModel : ObservableObject
         var model = Model.Trim();
         if (string.IsNullOrEmpty(model))
         {
-            ErrorMessage = "Model adı boş. Listeden bir model seçin veya adını yazın.";
+            ErrorMessage = Loc.T("Panel.EmptyModel");
             State = PanelState.Error;
             return null;
         }
@@ -264,17 +286,10 @@ public sealed partial class PanelViewModel : ObservableObject
         ElapsedText = "";
 
         var m = outcome.Metrics;
-        TtftText = ComparisonExporter.FormatMs(m.TimeToFirstTokenMs);
-        TotalText = ComparisonExporter.FormatMs(m.TotalMs);
-        TokensText = $"{ComparisonExporter.FormatTokens(m.InputTokens, m.TokensEstimated)} → {ComparisonExporter.FormatTokens(m.OutputTokens, m.TokensEstimated)}";
-        SpeedText = ComparisonExporter.FormatTps(m.TokensPerSecond);
-        CostText = m.CostUsd is not null ? ComparisonExporter.FormatCost(m.CostUsd)
-            : m.InputTokens is null && m.OutputTokens is null ? "—" : "Fiyat yok";
-
         ErrorMessage = outcome.Error is not null && outcome.Status != RunStatus.Cancelled ? outcome.Error : null;
-        if (outcome.Status == RunStatus.Cancelled) Notice = "Durduruldu — o ana kadar gelen yanıt gösteriliyor.";
-        else if (outcome.WasTruncated && outcome.Text.Length > 0) Notice = "Yanıt maksimum token sınırında kesildi.";
-        else if (m.TokensEstimated && outcome.Status == RunStatus.Completed) Notice = "≈ Token sayıları tahminidir (sağlayıcı bildirmedi).";
+        if (outcome.Status == RunStatus.Cancelled) SetNotice("Panel.NoticeStopped");
+        else if (outcome.WasTruncated && outcome.Text.Length > 0) SetNotice("Panel.NoticeTruncated");
+        else if (m.TokensEstimated && outcome.Status == RunStatus.Completed) SetNotice("Panel.NoticeEstimated");
 
         State = outcome.Status switch
         {
@@ -284,7 +299,19 @@ public sealed partial class PanelViewModel : ObservableObject
         };
 
         LastResult = ResultRecord.From(Slot, SelectedProvider.Id, SelectedProvider.DisplayName, model, outcome);
+        ShowMetrics(LastResult);
         return LastResult;
+    }
+
+    /// <summary>Bir sonucun ölçümlerini etkin dilin biçimleriyle panele yazar.</summary>
+    private void ShowMetrics(ResultRecord r)
+    {
+        TtftText = ComparisonExporter.FormatMs(r.TtftMs);
+        TotalText = ComparisonExporter.FormatMs(r.TotalMs);
+        TokensText = $"{ComparisonExporter.FormatTokens(r.InputTokens, r.TokensEstimated)} → {ComparisonExporter.FormatTokens(r.OutputTokens, r.TokensEstimated)}";
+        SpeedText = ComparisonExporter.FormatTps(r.TokensPerSecond);
+        CostText = r.CostUsd is not null ? ComparisonExporter.FormatCost(r.CostUsd)
+            : r.InputTokens is null && r.OutputTokens is null ? "—" : Loc.T("Cost.None");
     }
 
     /// <summary>Arka planda biriken metni arayüze aktarır.</summary>
@@ -306,7 +333,7 @@ public sealed partial class PanelViewModel : ObservableObject
         {
             if (ResponseText.Length > 0) State = PanelState.Streaming;
             else if (ReasoningText.Length > 0) State = PanelState.Thinking;
-            ElapsedText = $"{_elapsed.Elapsed.TotalSeconds:0.0} sn";
+            ElapsedText = ComparisonExporter.FormatSeconds(_elapsed.Elapsed.TotalSeconds);
         }
     }
 
@@ -317,12 +344,7 @@ public sealed partial class PanelViewModel : ObservableObject
         ApplyConfig(r.ProviderId, r.Model);
         ResponseText = r.Response;
         ErrorMessage = r.Status == RunStatus.Error ? r.Error : null;
-        TtftText = ComparisonExporter.FormatMs(r.TtftMs);
-        TotalText = ComparisonExporter.FormatMs(r.TotalMs);
-        TokensText = $"{ComparisonExporter.FormatTokens(r.InputTokens, r.TokensEstimated)} → {ComparisonExporter.FormatTokens(r.OutputTokens, r.TokensEstimated)}";
-        SpeedText = ComparisonExporter.FormatTps(r.TokensPerSecond);
-        CostText = r.CostUsd is not null ? ComparisonExporter.FormatCost(r.CostUsd)
-            : r.InputTokens is null && r.OutputTokens is null ? "—" : "Fiyat yok";
+        ShowMetrics(r);
         LastResult = r;
         State = r.Status switch
         {
@@ -330,6 +352,6 @@ public sealed partial class PanelViewModel : ObservableObject
             RunStatus.Cancelled => PanelState.Cancelled,
             _ => PanelState.Error,
         };
-        Notice = "Geçmişten yüklendi.";
+        SetNotice("Panel.NoticeFromHistory");
     }
 }

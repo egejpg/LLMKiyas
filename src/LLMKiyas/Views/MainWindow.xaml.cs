@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using LLMKiyas.Core.Localization;
+using LLMKiyas.Helpers;
 using LLMKiyas.ViewModels;
 
 namespace LLMKiyas.Views;
@@ -11,6 +13,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        // Sayı/tarih biçimleri etkin dile uysun; dil değişince de güncellensin.
+        LocalizationSource.ApplyTo(this);
+        Loc.LanguageChanged += (_, _) => LocalizationSource.ApplyTo(this);
 
         // Son pencere boyutunu geri yükle (ekrandan taşmayacak şekilde).
         var s = App.Services.Settings;

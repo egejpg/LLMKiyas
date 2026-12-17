@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 namespace LLMKiyas.Core.Comparison;
 
 /// <summary>Bir prompt'un üç modele gönderildiği tek bir karşılaştırma.</summary>
@@ -13,7 +14,14 @@ public sealed class ComparisonRecord
 
     public string ModelsSummary => string.Join(" · ", Results.Select(r => r.Model));
 
-    public string TemperatureText => Temperature.ToString("0.0#", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+    public string TemperatureText => Temperature.ToString("0.0#", Loc.Culture);
+
+    /// <summary>Etkin dilin tarih biçiminde oluşturulma zamanı.</summary>
+    public string CreatedAtText => CreatedAt.ToString(Loc.T("Format.DateTime"), Loc.Culture);
+
+    /// <summary>Geçmiş ekranındaki başlık ve parametre satırları.</summary>
+    public string HeaderText => Loc.T("History.Comparison", CreatedAtText);
+    public string ParametersText => Loc.T("History.Parameters", TemperatureText, MaxTokens);
 }
 
 /// <summary>Karşılaştırmadaki tek bir modelin sonucu.</summary>
@@ -55,8 +63,8 @@ public sealed class ResultRecord
 
     public string StatusText => Status switch
     {
-        RunStatus.Completed => "Tamamlandı",
-        RunStatus.Cancelled => "Durduruldu",
-        _ => "Hata",
+        RunStatus.Completed => Loc.T("State.Completed"),
+        RunStatus.Cancelled => Loc.T("State.Cancelled"),
+        _ => Loc.T("State.Error"),
     };
 }

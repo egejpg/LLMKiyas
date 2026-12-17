@@ -9,6 +9,7 @@ Bu belge, projeyi geliştirmek veya incelemek isteyenler (ve ders değerlendirme
 - [Akış (streaming) ve arayüz güncellemesi](#akış-streaming-ve-arayüz-güncellemesi)
 - [Veri saklama](#veri-saklama)
 - [MVVM ve WPF ayrıntıları](#mvvm-ve-wpf-ayrıntıları)
+- [Çoklu dil (yerelleştirme)](#çoklu-dil-yerelleştirme)
 - [Hata yönetimi](#hata-yönetimi)
 - [Test stratejisi](#test-stratejisi)
 - [Yeni bir sağlayıcı eklemek](#yeni-bir-sağlayıcı-eklemek)
@@ -60,8 +61,9 @@ flowchart LR
 | `Providers/` | `ILlmProvider`, `LlmProviderBase`, `OpenAiCompatibleProvider`, `GeminiProvider`, `AnthropicProvider`, `OllamaProvider`, `ProviderCatalog`, `ProviderFactory` | Her API ailesi için bir istemci; ortak HTTP, SSE okuma ve hata çevirisi temel sınıfta. |
 | `Comparison/` | `StreamRunner`, `RunOutcome`, `ResponseMetrics`, `ModelPrice`, `ComparisonRecord`, `ResultRecord` | Tek bir model çalıştırmasını ölçer, hataları/iptali/zaman aşımını sonuca çevirir. |
 | `History/` | `HistoryRepository`, `ComparisonSummary` | SQLite ile kaydetme, arama, silme. |
-| `Export/` | `ComparisonExporter`, `ExportFormat` | Markdown, HTML, CSV üretimi ve Türkçe sayı/süre biçimlendirme. |
-| `Templates/` | `TemplateStore`, `PromptTemplate` | Hazır şablonlar + `templates.json`. |
+| `Export/` | `ComparisonExporter`, `ExportFormat` | Markdown, HTML, CSV üretimi ve dile göre sayı/süre biçimlendirme. |
+| `Templates/` | `TemplateStore`, `PromptTemplate` | Türkçe ve İngilizce hazır şablonlar + `templates.json`. |
+| `Localization/` | `Loc`, `AppLanguage`, `tr.json`, `en.json` | Çeviri tabloları (gömülü kaynak), etkin dil ve kültür. |
 | `Storage/` | `AppSettings`, `JsonFileStore`, `AppPaths` | Ayar modeli, güvenli JSON okuma/yazma, veri klasörü. |
 
 ### WPF uygulaması
@@ -71,7 +73,7 @@ flowchart LR
 | `Views/` | `MainWindow`, `SettingsWindow`, `HistoryWindow`, `InputDialog` (XAML + ince code-behind) |
 | `ViewModels/` | `MainViewModel` (karşılaştırma yönetimi), `PanelViewModel` (tek panel, akış tamponu), `SettingsViewModel`, `HistoryViewModel` |
 | `Services/` | `AppServices` (servis kabı), `SecretStore` (DPAPI), `ThemeService`, `Dialogs`, `Logger` |
-| `Helpers/` | Değer dönüştürücüler, `AutoScrollBehavior`, `PasswordBoxHelper` |
+| `Helpers/` | Değer dönüştürücüler, `AutoScrollBehavior`, `PasswordBoxHelper`, `LocalizationSource` + `{h:Tr}` işaretleme uzantısı |
 | `Themes/` | `Dark.xaml`, `Light.xaml` (renk paletleri), `Styles.xaml` (kart, düğme, metin stilleri) |
 
 ---
@@ -143,7 +145,7 @@ Sekiz sağlayıcı yalnızca **dört istemci sınıfıyla** desteklenir; çünk�
 
 Ortak davranışlar `LlmProviderBase` içindedir:
 
-- `SendAsync` — `HttpCompletionOption.ResponseHeadersRead` ile isteği gönderir (gövde beklenmeden akış başlar), bağlantı hatalarını ve HTTP hata kodlarını **Türkçe** `LlmException`'a çevirir.
+- `SendAsync` — `HttpCompletionOption.ResponseHeadersRead` ile isteği gönderir (gövde beklenmeden akış başlar), bağlantı hatalarını ve HTTP hata kodlarını seçili dilde anlaşılır bir `LlmException`'a çevirir.
 - `ReadSseDataAsync` / `ReadLinesAsync` — akışı satır satır, iptal edilebilir şekilde okur.
 - `SendWithTemperatureFallbackAsync` — bazı akıl yürüten modeller `temperature` parametresini reddeder; hata mesajı bunu söylüyorsa istek sıcaklıksız **bir kez** tekrarlanır.
 - `ExtractErrorMessage` — farklı API'lerin hata JSON'larından (`error.message`, Ollama'nın `error` dizesi, Gemini'nin dizi biçimi) mesajı çıkarır.
@@ -177,7 +179,7 @@ Tüm veriler `%APPDATA%\LLMKiyas\` altındadır (`LLMKIYAS_DATA_DIR` ortam deği
 |---|---|---|---|
 | `settings.json` | JSON | `JsonFileStore` | Atomik yazma (önce `.tmp`, sonra taşıma). Bozuksa `.bozuk` yedeği alınır, varsayılanlarla devam edilir. Değerler `Normalize()` ile sınırlandırılır. |
 | `secrets.dat` | DPAPI ile şifreli JSON | `SecretStore` | `DataProtectionScope.CurrentUser` + uygulamaya özgü ek entropi. |
-| `history.db` | SQLite | `HistoryRepository` | `Comparisons` (1) — (N) `Results`, `ON DELETE CASCADE`. Arama için Türkçe kültürle küçük harfe çeviren özel `tr_lower()` SQL fonksiyonu kayıtlıdır. |
+| `history.db` | SQLite | `HistoryRepository` | `Comparisons` (1) — (N) `Results`, `ON DELETE CASCADE`. Arama için Türkçe kültürle küçük harfe çevirip `ı`→`i` eşleyen özel `tr_lower()` SQL fonksiyonu kayıtlıdır (hem `istanbul`→`İstanbul` hem `italy`→`ITALY` eşleşir). |
 | `templates.json` | JSON | `TemplateStore` | Yalnızca kullanıcı şablonları; hazır şablonlar koddadır. |
 | `errors.log` | Metin | `Logger` | Beklenmeyen hatalar (anahtar içermez). |
 
@@ -224,8 +226,41 @@ erDiagram
   `ThemeService` ikisini birlikte değiştirir. Yükleme sırası önemlidir: önce Fluent + palet, sonra Fluent stillerine dayanan `Styles.xaml`.
 - **Duyarlı düzen:** `ItemsControl` + `UniformGrid` (`Columns` bağlı). Pencere genişliği 1100 pikselin altına inince `PanelColumns = 1` olur,
   `DataTrigger` ile `ScrollViewer` kaydırma açılır ve paneller sabit yüksekliğe geçer.
-- **Kültür:** `tr-TR` kültürü ve `FrameworkElement.Language` ayarlanır; sayılar `0,7`, tarihler `17.12.2026` biçiminde gösterilir.
+- **Kültür:** Seçili dile göre `tr-TR` veya `en-US` kültürü ve her pencerenin `Language` özelliği ayarlanır; sayılar `0,7` / `0.7` biçiminde gösterilir.
 - Simgeler `Segoe Fluent Icons` (Windows 11) / `Segoe MDL2 Assets` (Windows 10) fontlarından gelir; ek görsel dosya gerekmez.
+
+---
+
+## Çoklu dil (yerelleştirme)
+
+Arayüz Türkçe ve İngilizcedir; dil **yeniden başlatmadan** değişir.
+
+```
+tr.json / en.json  ──(gömülü kaynak)──►  Loc  (Core, statik)
+                                          │  Language, Culture, T(key), LanguageChanged
+          ┌───────────────────────────────┼──────────────────────────────┐
+          ▼                               ▼                              ▼
+  XAML: {h:Tr Main.Send}        ViewModel: Loc.T("Run.Timeout", s)   Export / hata mesajları
+  └► LocalizationSource["Main.Send"]   └► LanguageChanged → metinleri yenile
+```
+
+- **Çeviri tabloları:** `src/LLMKiyas.Core/Localization/tr.json` ve `en.json` — düz `"Anahtar": "Metin"` sözlükleri, derlemeye gömülür.
+  Yer tutucular `string.Format` biçimindedir (`"{0} sn"`). Bir anahtar seçili dilde yoksa Türkçesi, o da yoksa anahtarın kendisi gösterilir.
+- **`Loc` (Core):** Etkin dil, kültür (`tr-TR` / `en-US`) ve `T(key, args)`. Dil değişince `LanguageChanged` olayını yayınlar.
+  Core katmanı WPF'e bağımlı olmadığı için hata mesajları, raporlar ve biçimlendirme de aynı tabloyu kullanır.
+- **XAML:** `{h:Tr Anahtar}` işaretleme uzantısı, `LocalizationSource` tekil nesnesinin dizinleyicisine (`[Anahtar]`) bir `Binding` döndürür.
+  Dil değişince kaynak `PropertyChanged("Item[]")` yayınlar ve **tüm** bağlı metinler kendiliğinden güncellenir.
+- **ViewModel'ler:** Kod içinde üretilen metinler (durum satırı, panel uyarıları) `LanguageChanged`'de yeniden hesaplanır.
+  `PanelViewModel` uyarıyı metin olarak değil **anahtar + argüman** olarak saklar; böylece dil değişince yeniden çevrilebilir.
+- **Kayıtlı veriler çevrilmez:** Geçmişteki promptlar ve model yanıtları olduğu gibi kalır; yalnızca etiketler değişir.
+
+**Yeni bir dil eklemek** (ör. Almanca):
+
+1. `en.json`'u `de.json` olarak kopyalayıp çevirin (anahtarlara ve `{0}` yer tutucularına dokunmayın).
+2. `AppLanguage` enum'ına `German` ekleyin; `Loc` içindeki `Code`, `Culture` ve `DetectSystemLanguage` eşleştirmelerine ekleyin.
+3. `TemplateStore`'a (isteğe bağlı) Almanca hazır şablon listesi ekleyin.
+4. `dotnet test` — `LocalizationTests` her iki tablonun aynı anahtarlara ve yer tutuculara sahip olduğunu, kodda/XAML'de
+   kullanılan her anahtarın tabloda bulunduğunu denetler.
 
 ---
 
@@ -233,7 +268,7 @@ erDiagram
 
 | Katman | Yaklaşım |
 |---|---|
-| Sağlayıcı | Tüm ağ/HTTP hataları `LlmException`'a çevrilir; mesaj Türkçe ipucu + sağlayıcının kendi mesajını içerir. |
+| Sağlayıcı | Tüm ağ/HTTP hataları `LlmException`'a çevrilir; mesaj seçili dilde bir ipucu + sağlayıcının kendi mesajını içerir. |
 | `StreamRunner` | Hiçbir istisnayı dışarı sızdırmaz; her şeyi `RunOutcome.Status` + `Error` olarak döndürür. Boş yanıtlar için sebebe göre açıklama üretir (güvenlik filtresi, token sınırı). |
 | ViewModel | Bir panelin hatası diğerlerini etkilemez. Dosya/veritabanı hataları kullanıcıya mesajla bildirilir ve günlüğe yazılır. |
 | Uygulama | `DispatcherUnhandledException`, `TaskScheduler.UnobservedTaskException` ve `AppDomain.UnhandledException` yakalanır, `errors.log`'a yazılır; uygulama mümkünse çalışmaya devam eder. |
@@ -248,6 +283,8 @@ Gerçek API'leri testlerde çağırmak anahtar, internet ve para gerektirir; son
   Böylece hem **yanıt ayrıştırma** hem de **istek gövdesi/başlıkları** (doğru URL, `Authorization`, `x-goog-api-key`, `anthropic-version`, `max_completion_tokens`…) doğrulanır.
 - `ScriptedProvider` (sahte `ILlmProvider`) gecikmeli parçalar üreterek `StreamRunner`'ın zaman aşımı, iptal ve ölçüm mantığını test eder.
 - `HistoryRepository` testleri geçici klasörde gerçek bir SQLite dosyası kullanır.
+- `LocalizationTests` çeviri tablolarını, İngilizce biçimlendirme/dışa aktarmayı ve kaynak koddaki tüm çeviri anahtarlarını denetler.
+  Dil uygulama genelinde statik olduğu için test paralelliği kapalıdır (`DisableTestParallelization`).
 
 ```powershell
 dotnet test                      # tüm testler
@@ -265,18 +302,18 @@ dotnet test --filter Provider    # yalnızca sağlayıcı testleri
 public static readonly ProviderInfo Mistral = new()
 {
     Id = "mistral",
-    DisplayName = "Mistral AI",
+    Name = "Mistral AI",
     Kind = ProviderKind.OpenAiCompatible,
     DefaultBaseUrl = "https://api.mistral.ai/v1",
     SuggestedModels = ["mistral-small-latest"],
     ApiKeyUrl = "https://console.mistral.ai/api-keys",
-    Description = "Avrupa merkezli model sağlayıcısı.",
 };
 
 public static IReadOnlyList<ProviderInfo> All { get; } =
     [Gemini, Groq, Ollama, OpenRouter, OpenAI, DeepSeek, Anthropic, LmStudio, Mistral];
 ```
 
+Ardından `tr.json` ve `en.json`'a sağlayıcının açıklamasını ekleyin (`"Provider.mistral": "Avrupa merkezli model sağlayıcısı."`).
 Sağlayıcı otomatik olarak panel listesine, Ayarlar'daki anahtar ve adres sekmelerine eklenir.
 
 **Farklı bir API biçimiyse:**

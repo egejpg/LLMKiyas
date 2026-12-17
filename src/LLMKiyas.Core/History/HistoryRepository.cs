@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Globalization;
 using LLMKiyas.Core.Comparison;
 using Microsoft.Data.Sqlite;
@@ -16,13 +17,19 @@ public sealed record ComparisonSummary(long Id, DateTime CreatedAt, string Promp
         }
     }
 
-    public string DateText => CreatedAt.ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"));
+    public string DateText => CreatedAt.ToString(Loc.T("Format.DateTime"), Loc.Culture);
 }
 
 /// <summary>Karşılaştırma geçmişini SQLite veritabanında saklar.</summary>
 public sealed class HistoryRepository
 {
     private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
+
+    /// <summary>
+    /// Arama için harf katlama: Türkçe kurallarla küçük harfe çevirir (İ→i, I→ı), sonra ı→i yapar.
+    /// Böylece hem "istanbul"→"İstanbul" hem de İngilizce "italy"→"Italy" eşleşir.
+    /// </summary>
+    internal static string? Fold(string? s) => s?.ToLower(Turkish).Replace('ı', 'i');
     private readonly string _connectionString;
 
     public HistoryRepository(string databasePath)
@@ -42,7 +49,7 @@ public sealed class HistoryRepository
         var connection = new SqliteConnection(_connectionString);
         connection.Open();
         // Türkçe karakterlerde (İ/ı, Ş/ş...) doğru çalışan büyük/küçük harf duyarsız arama için.
-        connection.CreateFunction("tr_lower", (string? s) => s?.ToLower(Turkish));
+        connection.CreateFunction("tr_lower", (string? s) => Fold(s));
         using var pragma = connection.CreateCommand();
         pragma.CommandText = "PRAGMA foreign_keys = ON;";
         pragma.ExecuteNonQuery();
@@ -158,7 +165,7 @@ public sealed class HistoryRepository
             "(SELECT group_concat(Model, ' · ') FROM (SELECT Model FROM Results WHERE ComparisonId = c.Id ORDER BY Slot)) " +
             "FROM Comparisons c " + (hasQuery ? where : "") +
             " ORDER BY c.CreatedAt DESC, c.Id DESC LIMIT $limit;";
-        if (hasQuery) cmd.Parameters.AddWithValue("$q", query!.Trim().ToLower(Turkish));
+        if (hasQuery) cmd.Parameters.AddWithValue("$q", Fold(query!.Trim()));
         cmd.Parameters.AddWithValue("$limit", limit);
 
         var list = new List<ComparisonSummary>();

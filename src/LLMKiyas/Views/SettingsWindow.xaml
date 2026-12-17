@@ -7,7 +7,7 @@
         xmlns:h="clr-namespace:LLMKiyas.Helpers"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
-        Title="Ayarlar — LLM Kıyas" Icon="pack://application:,,,/LLMKiyas;component/Assets/app.ico"
+        Title="{h:Tr Settings.Title}" Icon="pack://application:,,,/LLMKiyas;component/Assets/app.ico"
         Width="860" Height="680" MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource AppBackgroundBrush}"
@@ -42,15 +42,12 @@
 
         <TabControl Grid.Row="0">
             <!-- ================= API anahtarları ================= -->
-            <TabItem Header="API Anahtarları">
+            <TabItem Header="{h:Tr Settings.TabKeys}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
                     <StackPanel>
                         <Border Background="{DynamicResource SubtleBrush}" CornerRadius="8" Padding="12,9" Margin="0,0,0,12">
-                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}">
-                                Anahtarlar bu bilgisayarda Windows DPAPI ile <Bold>şifrelenerek</Bold> saklanır; yalnızca sizin Windows hesabınız çözebilir.
-                                Proje klasörüne veya koda yazılmaz. Ücretsiz başlamak için Google Gemini ve Groq anahtarı yeterlidir;
-                                Ollama ise anahtar gerektirmez.
-                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}"
+                                       Text="{h:Tr Settings.KeysInfo}" />
                         </Border>
 
                         <ItemsControl ItemsSource="{Binding KeyProviders}">
@@ -60,7 +57,7 @@
                                         <StackPanel>
                                             <DockPanel>
                                                 <Button DockPanel.Dock="Right" Content="{Binding LinkText}" Command="{Binding OpenLinkCommand}"
-                                                        Padding="8,3" ToolTip="Anahtarın alındığı sayfayı tarayıcıda aç" />
+                                                        Padding="8,3" ToolTip="{h:Tr Settings.OpenLinkTip}" />
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" />
                                                     <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
@@ -76,9 +73,9 @@
                                                              Visibility="{Binding ShowKey, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}" />
                                                 <TextBox Grid.Column="0" Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
                                                          Visibility="{Binding ShowKey, Converter={StaticResource BoolToVis}}" />
-                                                <CheckBox Grid.Column="1" Content="Göster" IsChecked="{Binding ShowKey}" Margin="10,0,0,0" MinWidth="0" />
-                                                <Button Grid.Column="2" Content="Test et" Command="{Binding TestCommand}" Margin="4,0,0,0"
-                                                        ToolTip="Anahtarı, sağlayıcıdan model listesi isteyerek doğrula" />
+                                                <CheckBox Grid.Column="1" Content="{h:Tr Settings.ShowKey}" IsChecked="{Binding ShowKey}" Margin="10,0,0,0" MinWidth="0" />
+                                                <Button Grid.Column="2" Content="{h:Tr Common.Test}" Command="{Binding TestCommand}" Margin="4,0,0,0"
+                                                        ToolTip="{h:Tr Settings.TestKeyTip}" />
                                             </Grid>
                                             <TextBlock Text="{Binding TestResult}" Style="{StaticResource TestResultText}"
                                                        Visibility="{Binding TestResult, Converter={StaticResource StringToVis}}" />
@@ -92,14 +89,12 @@
             </TabItem>
 
             <!-- ================= Sunucu adresleri ================= -->
-            <TabItem Header="Sunucu Adresleri">
+            <TabItem Header="{h:Tr Settings.TabServers}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
                     <StackPanel>
                         <Border Background="{DynamicResource SubtleBrush}" CornerRadius="8" Padding="12,9" Margin="0,0,0,12">
-                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}">
-                                Çoğu kullanıcının burada bir şey değiştirmesine gerek yoktur. Ollama veya LM Studio başka bir bilgisayarda/portta
-                                çalışıyorsa ya da bir proxy kullanıyorsanız adresi buradan değiştirebilirsiniz.
-                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}"
+                                       Text="{h:Tr Settings.ServersInfo}" />
                         </Border>
                         <ItemsControl ItemsSource="{Binding Providers}">
                             <ItemsControl.ItemTemplate>
@@ -115,8 +110,8 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                                 <TextBox Grid.Column="1" Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}" />
-                                                <Button Grid.Column="2" Content="Varsayılan" Command="{Binding ResetBaseUrlCommand}" Margin="6,0,0,0" />
-                                                <Button Grid.Column="3" Content="Test et" Command="{Binding TestCommand}" Margin="4,0,0,0" />
+                                                <Button Grid.Column="2" Content="{h:Tr Settings.ResetDefault}" Command="{Binding ResetBaseUrlCommand}" Margin="6,0,0,0" />
+                                                <Button Grid.Column="3" Content="{h:Tr Common.Test}" Command="{Binding TestCommand}" Margin="4,0,0,0" />
                                             </Grid>
                                             <TextBlock Text="{Binding TestResult}" Style="{StaticResource TestResultText}"
                                                        Visibility="{Binding TestResult, Converter={StaticResource StringToVis}}" />
@@ -130,7 +125,7 @@
             </TabItem>
 
             <!-- ================= Fiyatlar ================= -->
-            <TabItem Header="Fiyatlar">
+            <TabItem Header="{h:Tr Settings.TabPrices}">
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -138,18 +133,15 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Border Background="{DynamicResource SubtleBrush}" CornerRadius="8" Padding="12,9" Margin="0,0,0,12">
-                        <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}">
-                            Maliyet tahmini için modellerin <Bold>1 milyon token başına USD</Bold> fiyatlarını girin (sağlayıcının fiyat sayfasından).
-                            Fiyatlar sık değiştiği için uygulama hazır fiyat içermez. Fiyatı girilmeyen modellerde maliyet "Fiyat yok" görünür;
-                            yerel modeller (Ollama, LM Studio) her zaman ücretsiz sayılır. Ondalık ayırıcı olarak virgül kullanın (ör. 0,15).
-                        </TextBlock>
+                        <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextMutedBrush}"
+                                   Text="{h:Tr Settings.PricesInfo}" />
                     </Border>
 
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Prices}" SelectedItem="{Binding SelectedPrice}"
                               AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                               HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal">
                         <DataGrid.Columns>
-                            <DataGridComboBoxColumn Header="Sağlayıcı" Width="180" SelectedItemBinding="{Binding Provider}" DisplayMemberPath="DisplayName">
+                            <DataGridComboBoxColumn Header="{h:Tr Settings.ColProvider}" Width="180" SelectedItemBinding="{Binding Provider}" DisplayMemberPath="DisplayName">
                                 <DataGridComboBoxColumn.ElementStyle>
                                     <Style TargetType="ComboBox">
                                         <Setter Property="ItemsSource" Value="{Binding DataContext.AllProviders, RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -161,47 +153,51 @@
                                     </Style>
                                 </DataGridComboBoxColumn.EditingElementStyle>
                             </DataGridComboBoxColumn>
-                            <DataGridTextColumn Header="Model adı (tam olarak)" Width="*" Binding="{Binding Model, UpdateSourceTrigger=PropertyChanged}" />
-                            <DataGridTextColumn Header="Girdi $ / 1M" Width="120" Binding="{Binding InputPerMillion, ValidatesOnExceptions=True}" />
-                            <DataGridTextColumn Header="Çıktı $ / 1M" Width="120" Binding="{Binding OutputPerMillion, ValidatesOnExceptions=True}" />
+                            <DataGridTextColumn Header="{h:Tr Settings.ColModel}" Width="*" Binding="{Binding Model, UpdateSourceTrigger=PropertyChanged}" />
+                            <DataGridTextColumn Header="{h:Tr Settings.ColInput}" Width="120" Binding="{Binding InputPerMillion, ValidatesOnExceptions=True}" />
+                            <DataGridTextColumn Header="{h:Tr Settings.ColOutput}" Width="120" Binding="{Binding OutputPerMillion, ValidatesOnExceptions=True}" />
                         </DataGrid.Columns>
                     </DataGrid>
 
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
-                        <Button Content="+ Fiyat ekle" Command="{Binding AddPriceCommand}" Margin="0,0,6,0" />
-                        <Button Content="Seçili satırı sil" Command="{Binding RemovePriceCommand}" />
+                        <Button Content="{h:Tr Settings.AddPrice}" Command="{Binding AddPriceCommand}" Margin="0,0,6,0" />
+                        <Button Content="{h:Tr Settings.RemovePrice}" Command="{Binding RemovePriceCommand}" />
                     </StackPanel>
                 </Grid>
             </TabItem>
 
             <!-- ================= Genel ================= -->
-            <TabItem Header="Genel">
+            <TabItem Header="{h:Tr Settings.TabGeneral}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,10,6,0">
                     <StackPanel MaxWidth="560" HorizontalAlignment="Left">
-                        <TextBlock Text="Tema" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{h:Tr Settings.Language}" Style="{StaticResource SectionLabel}" />
+                        <ComboBox ItemsSource="{Binding Languages}" SelectedValuePath="Key" DisplayMemberPath="Value"
+                                  SelectedValue="{Binding Language}" Margin="0,0,0,16" HorizontalAlignment="Left" MinWidth="300" />
+
+                        <TextBlock Text="{h:Tr Settings.Theme}" Style="{StaticResource SectionLabel}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                            <RadioButton Content="Koyu" IsChecked="{Binding IsDarkTheme}" GroupName="Theme" Margin="0,0,16,0" />
-                            <RadioButton Content="Açık" IsChecked="{Binding IsDarkTheme, Converter={StaticResource Not}}" GroupName="Theme" />
+                            <RadioButton Content="{h:Tr Settings.ThemeDark}" IsChecked="{Binding IsDarkTheme}" GroupName="Theme" Margin="0,0,16,0" />
+                            <RadioButton Content="{h:Tr Settings.ThemeLight}" IsChecked="{Binding IsDarkTheme, Converter={StaticResource Not}}" GroupName="Theme" />
                         </StackPanel>
 
-                        <TextBlock Text="Panel düzeni" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{h:Tr Settings.Layout}" Style="{StaticResource SectionLabel}" />
                         <ComboBox ItemsSource="{Binding LayoutModes}" SelectedValuePath="Key" DisplayMemberPath="Value"
                                   SelectedValue="{Binding LayoutMode}" Margin="0,0,0,16" HorizontalAlignment="Left" MinWidth="300" />
 
                         <DockPanel Margin="0,0,0,0">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding ResponseFontSize}" FontWeight="SemiBold" />
-                            <TextBlock Text="Yanıt yazı boyutu" Style="{StaticResource SectionLabel}" />
+                            <TextBlock Text="{h:Tr Settings.FontSize}" Style="{StaticResource SectionLabel}" />
                         </DockPanel>
                         <Slider Minimum="10" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding ResponseFontSize}" Margin="0,0,0,16" />
 
-                        <TextBlock Text="Varsayılan zaman aşımı (saniye, 10–1800)" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{h:Tr Settings.Timeout}" Style="{StaticResource SectionLabel}" />
                         <TextBox Text="{Binding TimeoutSeconds, ValidatesOnExceptions=True}" HorizontalAlignment="Left" MinWidth="120" Margin="0,0,0,16" />
 
-                        <CheckBox Content="Her karşılaştırmayı geçmişe otomatik kaydet" IsChecked="{Binding AutoSaveHistory}" Margin="0,0,0,16" />
+                        <CheckBox Content="{h:Tr Settings.AutoSave}" IsChecked="{Binding AutoSaveHistory}" Margin="0,0,0,16" />
 
-                        <TextBlock Text="Veri klasörü (ayarlar, şifreli anahtarlar, geçmiş, şablonlar)" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{h:Tr Settings.DataFolder}" Style="{StaticResource SectionLabel}" />
                         <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Klasörü aç" Command="{Binding OpenDataFolderCommand}" Margin="6,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="{h:Tr Settings.OpenFolder}" Command="{Binding OpenDataFolderCommand}" Margin="6,0,0,0" />
                             <TextBox Text="{Binding DataDirectory, Mode=OneWay}" IsReadOnly="True" />
                         </DockPanel>
                     </StackPanel>
@@ -210,8 +206,8 @@
         </TabControl>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button Content="İptal" IsCancel="True" MinWidth="96" Margin="0,0,8,0" />
-            <Button Content="Kaydet" Style="{StaticResource AccentButton}" IsDefault="True" MinWidth="110" Click="OnSaveClick" />
+            <Button Content="{h:Tr Common.Cancel}" IsCancel="True" MinWidth="96" Margin="0,0,8,0" />
+            <Button Content="{h:Tr Common.Save}" Style="{StaticResource AccentButton}" IsDefault="True" MinWidth="110" Click="OnSaveClick" />
         </StackPanel>
     </Grid>
 </Window>

@@ -1,6 +1,7 @@
 # 📗 Kullanım Kılavuzu
 
 - [Ana ekran](#ana-ekran)
+- [Arayüz dili (Türkçe / English)](#arayüz-dili-türkçe--english)
 - [Panel (model) ayarları](#panel-model-ayarları)
 - [Prompt ve parametreler](#prompt-ve-parametreler)
 - [Gönderme, durdurma, tekrar deneme](#gönderme-durdurma-tekrar-deneme)
@@ -20,13 +21,36 @@
 
 | Bölge | İçerik |
 |---|---|
-| **Üst çubuk** | Geçmiş, Dışa aktar, Ayarlar ve tema (☀/🌙) düğmeleri |
+| **Üst çubuk** | Geçmiş, Dışa aktar, Ayarlar, dil (🌐 TR/EN) ve tema (☀/🌙) düğmeleri |
 | **Prompt alanı** | Şablon seçimi, sistem promptu, prompt kutusu, sıcaklık / maks. token / zaman aşımı, Gönder–Durdur–Temizle |
 | **Üç panel** | Her biri ayrı bir sağlayıcı + model; canlı yanıt, durum, ölçümler ve düğmeler |
 | **Durum çubuğu** | Son işlemin özeti, yanıt yazı boyutu, veri klasörünü açma düğmesi |
 
 Pencere **1100 pikselden darsa** paneller otomatik olarak alt alta dizilir ve sayfa kaydırılabilir hâle gelir.
 Bu davranışı Ayarlar → Genel → *Panel düzeni*'nden değiştirebilirsiniz (her zaman yan yana / alt alta).
+
+---
+
+## Arayüz dili (Türkçe / English)
+
+Uygulama Türkçe ve İngilizce kullanılabilir.
+
+- **İlk açılış:** Windows'unuzun dili Türkçe ise Türkçe, başka bir dil ise İngilizce açılır.
+- **Değiştirme:** Üst çubuktaki **🌐 TR / EN** düğmesine basın ya da Ayarlar → Genel → *Dil / Language*'dan seçin.
+  Değişiklik **anında** uygulanır, yeniden başlatma gerekmez; seçim kaydedilir.
+- Dille birlikte değişenler:
+
+| | Türkçe | English |
+|---|---|---|
+| Ondalık ayırıcı | `0,7` · `1,50 sn` | `0.7` · `1.50 s` |
+| Tarih | `17.12.2026 18:50` | `2026-12-17 18:50` |
+| CSV ayracı | `;` (Türkçe Excel) | `,` (İngilizce Excel) |
+| Hazır şablonlar | Türkçe 12 şablon | İngilizce 12 şablon |
+| Hata mesajları, raporlar (MD/HTML/CSV başlıkları) | Türkçe | English |
+
+- Seçili hazır şablonu **değiştirmeden** dil değiştirirseniz prompt da diğer dildeki karşılığıyla yer değiştirir.
+  Prompt'u düzenlediyseniz yazdıklarınıza dokunulmaz.
+- Geçmişteki kayıtlar ve modellerin yanıtları çevrilmez (hangi dilde sorduysanız öyle kalır); başlıklar ve etiketler seçili dilde gösterilir.
 
 ---
 
@@ -100,7 +124,7 @@ Düşünen modellerin "düşünme" token'ları da çıktı token'ı olarak sayı
 
 ## Prompt şablonları
 
-Prompt alanının üstündeki **Şablon** listesinde 12 hazır test promptu bulunur:
+Prompt alanının üstündeki **Şablon** listesinde 12 hazır test promptu bulunur (İngilizce arayüzde bunların İngilizce karşılıkları gösterilir):
 
 | Kategori | Şablonlar | Neyi test eder? |
 |---|---|---|
@@ -143,9 +167,10 @@ Ana ekrandaki **Dışa aktar ▾** son karşılaştırmayı kaydeder. Kaydettikt
 |---|---|---|
 | **Markdown (.md)** | Başlık, parametreler, prompt, ölçüm tablosu ve tüm yanıtlar | GitHub, Notion, Obsidian, rapor taslağı |
 | **HTML (.html)** | Tarayıcıda açılan, yanıtları yan yana gösteren şık sayfa; sistemin koyu/açık temasına uyar | Sunum, paylaşım, PDF'e yazdırma (tarayıcıda `Ctrl + P`) |
-| **CSV (.csv)** | Her model sonucu bir satır; noktalı virgül ayraçlı, UTF-8 BOM'lu | Excel'de açıp grafik/istatistik |
+| **CSV (.csv)** | Her model sonucu bir satır; UTF-8 BOM'lu. Türkçe arayüzde `;`, İngilizce arayüzde `,` ayraçlı | Excel'de açıp grafik/istatistik |
 
-CSV dosyası Türkçe Excel'de çift tıklayınca doğru sütunlara ayrılır ve Türkçe karakterler bozulmaz.
+Raporların başlıkları ve sayı biçimleri arayüz diline göre üretilir. CSV dosyası, arayüz diliyle aynı dildeki Excel'de
+çift tıklayınca doğru sütunlara ayrılır ve Türkçe karakterler bozulmaz.
 
 ---
 
@@ -156,7 +181,7 @@ CSV dosyası Türkçe Excel'de çift tıklayınca doğru sütunlara ayrılır ve
 | **API Anahtarları** | Her sağlayıcı için anahtar kutusu (gizli), **Göster**, **Test et** ve **Anahtar al ↗** (anahtar sayfasını tarayıcıda açar). |
 | **Sunucu Adresleri** | Her sağlayıcının API adresi. Ollama/LM Studio başka bir bilgisayarda veya farklı portta ise ya da bir proxy kullanıyorsanız değiştirin. **Varsayılan** düğmesi sıfırlar, **Test et** bağlantıyı dener. |
 | **Fiyatlar** | Maliyet tahmini için model fiyatları (1 milyon token başına USD; girdi ve çıktı ayrı). **+ Fiyat ekle** ile satır ekleyin, sağlayıcıyı seçin, model adını ana ekrandakiyle **birebir aynı** yazın. Ondalık ayırıcı virgüldür (0,15). |
-| **Genel** | Tema, panel düzeni, yanıt yazı boyutu, varsayılan zaman aşımı, geçmişe otomatik kaydetme, veri klasörü. |
+| **Genel** | Dil / Language, tema, panel düzeni, yanıt yazı boyutu, varsayılan zaman aşımı, geçmişe otomatik kaydetme, veri klasörü. |
 
 **Kaydet** düğmesi doğrulama yapar (geçersiz adres, boş fiyat satırı vb. varsa uyarır), **İptal** hiçbir değişikliği kaydetmez.
 
@@ -171,6 +196,7 @@ CSV dosyası Türkçe Excel'de çift tıklayınca doğru sütunlara ayrılır ve
 | `Ctrl + H` | Geçmiş |
 | `Ctrl + ,` | Ayarlar |
 | `Ctrl + +` / `Ctrl + -` | Yanıt yazı boyutunu değiştir |
+| 🌐 düğmesi | Arayüz dilini Türkçe ↔ English değiştir |
 | `Delete` | Seçili geçmiş kaydını sil (Geçmiş penceresinde) |
 | `Enter` / `Esc` | Ayarlar'da Kaydet / İptal |
 

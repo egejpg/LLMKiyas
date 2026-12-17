@@ -12,6 +12,7 @@ public partial class HistoryWindow : Window
     {
         InitializeComponent();
         ThemeMode = Application.Current.ThemeMode;
+        Helpers.LocalizationSource.ApplyTo(this);
         Loaded += (_, _) => SearchBox.Focus();
         DataContextChanged += (_, e) =>
         {

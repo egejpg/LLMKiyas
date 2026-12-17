@@ -10,7 +10,7 @@
         xmlns:export="clr-namespace:LLMKiyas.Core.Export;assembly=LLMKiyas.Core"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:HistoryViewModel}"
-        Title="Geçmiş — LLM Kıyas" Icon="pack://application:,,,/LLMKiyas;component/Assets/app.ico"
+        Title="{h:Tr History.Title}" Icon="pack://application:,,,/LLMKiyas;component/Assets/app.ico"
         Width="1280" Height="760" MinWidth="820" MinHeight="480"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource AppBackgroundBrush}"
@@ -39,8 +39,8 @@
 
             <Grid>
                 <TextBox x:Name="SearchBox" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="Prompt, model adı veya yanıt metninde ara" />
-                <TextBlock Text="Ara: prompt, model veya yanıt…" IsHitTestVisible="False" Margin="12,0" VerticalAlignment="Center"
+                         ToolTip="{h:Tr History.SearchTip}" />
+                <TextBlock Text="{h:Tr History.SearchPlaceholder}" IsHitTestVisible="False" Margin="12,0" VerticalAlignment="Center"
                            Style="{StaticResource MutedText}"
                            Visibility="{Binding Query, Converter={x:Static h:EmptyStringToVisibilityConverter.Instance}}" />
             </Grid>
@@ -61,24 +61,24 @@
             </ListBox>
 
             <WrapPanel Grid.Row="3" Margin="0,10,0,0">
-                <Button Style="{StaticResource ToolbarButton}" Command="{Binding DeleteCommand}" ToolTip="Seçili kaydı sil (Delete)">
+                <Button Style="{StaticResource ToolbarButton}" Command="{Binding DeleteCommand}" ToolTip="{h:Tr History.DeleteTip}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" Margin="0,0,6,0" />
-                        <TextBlock Text="Sil" />
+                        <TextBlock Text="{h:Tr History.Delete}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource ToolbarButton}" Command="{Binding ClearAllCommand}" Content="Tümünü sil" />
+                <Button Style="{StaticResource ToolbarButton}" Command="{Binding ClearAllCommand}" Content="{h:Tr History.ClearAll}" />
                 <Button x:Name="ExportAllButton" Style="{StaticResource ToolbarButton}" Click="OnExportAllClick"
-                        ToolTip="Listede görünen tüm kayıtları tek dosyada dışa aktar">
+                        ToolTip="{h:Tr History.ExportListTip}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Listeyi dışa aktar" />
+                        <TextBlock Text="{h:Tr History.ExportList}" />
                         <TextBlock Style="{StaticResource IconText}" Text="&#xE70D;" FontSize="10" Margin="6,0,0,0" />
                     </StackPanel>
                     <Button.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="CSV tablosu (.csv — Excel)" Command="{Binding ExportAllCommand}" CommandParameter="{x:Static export:ExportFormat.Csv}" />
-                            <MenuItem Header="Markdown (.md)" Command="{Binding ExportAllCommand}" CommandParameter="{x:Static export:ExportFormat.Markdown}" />
-                            <MenuItem Header="HTML sayfası (.html)" Command="{Binding ExportAllCommand}" CommandParameter="{x:Static export:ExportFormat.Html}" />
+                            <MenuItem Header="{h:Tr Export.Csv}" Command="{Binding ExportAllCommand}" CommandParameter="{x:Static export:ExportFormat.Csv}" />
+                            <MenuItem Header="{h:Tr Export.Markdown}" Command="{Binding ExportAllCommand}" CommandParameter="{x:Static export:ExportFormat.Markdown}" />
+                            <MenuItem Header="{h:Tr Export.Html}" Command="{Binding ExportAllCommand}" CommandParameter="{x:Static export:ExportFormat.Html}" />
                         </ContextMenu>
                     </Button.ContextMenu>
                 </Button>
@@ -88,7 +88,7 @@
         <GridSplitter Grid.Column="1" Width="14" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" />
 
         <!-- ============ Sağ: ayrıntı ============ -->
-        <TextBlock Grid.Column="2" Text="Geçmiş boş. Ana ekranda bir karşılaştırma yaptığınızda burada görünecek."
+        <TextBlock Grid.Column="2" Text="{h:Tr History.Empty}"
                    Style="{StaticResource MutedText}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Visibility="{Binding Detail, Converter={StaticResource NullToVis}, ConverterParameter=Invert}" />
 
@@ -101,49 +101,44 @@
 
             <DockPanel Grid.Row="0" Margin="0,0,0,10">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Style="{StaticResource ToolbarButton}" Command="{Binding LoadCommand}" Content="Ana ekrana yükle"
-                            ToolTip="Prompt ve yanıtları ana ekranda göster" />
+                    <Button Style="{StaticResource ToolbarButton}" Command="{Binding LoadCommand}" Content="{h:Tr History.LoadToMain}"
+                            ToolTip="{h:Tr History.LoadTip}" />
                     <Button Style="{StaticResource AccentButton}" Command="{Binding RerunCommand}" Margin="0,0,6,0"
-                            ToolTip="Aynı prompt ve modellerle yeniden çalıştır">
+                            ToolTip="{h:Tr History.RerunTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource IconText}" Text="&#xE768;" Margin="0,0,6,0" />
-                            <TextBlock Text="Tekrar çalıştır" />
+                            <TextBlock Text="{h:Tr History.Rerun}" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="ExportOneButton" Style="{StaticResource ToolbarButton}" Click="OnExportOneClick" Margin="0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource IconText}" Text="&#xEDE1;" Margin="0,0,6,0" />
-                            <TextBlock Text="Dışa aktar" />
+                            <TextBlock Text="{h:Tr Main.Export}" />
                             <TextBlock Style="{StaticResource IconText}" Text="&#xE70D;" FontSize="10" Margin="6,0,0,0" />
                         </StackPanel>
                         <Button.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="Markdown (.md)" Command="{Binding ExportSelectedCommand}" CommandParameter="{x:Static export:ExportFormat.Markdown}" />
-                                <MenuItem Header="HTML sayfası (.html)" Command="{Binding ExportSelectedCommand}" CommandParameter="{x:Static export:ExportFormat.Html}" />
-                                <MenuItem Header="CSV tablosu (.csv — Excel)" Command="{Binding ExportSelectedCommand}" CommandParameter="{x:Static export:ExportFormat.Csv}" />
+                                <MenuItem Header="{h:Tr Export.Markdown}" Command="{Binding ExportSelectedCommand}" CommandParameter="{x:Static export:ExportFormat.Markdown}" />
+                                <MenuItem Header="{h:Tr Export.Html}" Command="{Binding ExportSelectedCommand}" CommandParameter="{x:Static export:ExportFormat.Html}" />
+                                <MenuItem Header="{h:Tr Export.Csv}" Command="{Binding ExportSelectedCommand}" CommandParameter="{x:Static export:ExportFormat.Csv}" />
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="16" FontWeight="SemiBold">
-                        <Run Text="Karşılaştırma — " /><Run Text="{Binding Detail.CreatedAt, StringFormat='dd.MM.yyyy HH:mm', Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource MutedText}">
-                        <Run Text="Sıcaklık: " /><Run Text="{Binding Detail.TemperatureText, Mode=OneWay}" />
-                        <Run Text=" · Maks. token: " /><Run Text="{Binding Detail.MaxTokens, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Detail.HeaderText, Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource MutedText}" Text="{Binding Detail.ParametersText, Mode=OneWay}" />
                 </StackPanel>
             </DockPanel>
 
             <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12,10" Margin="0,0,0,10">
                 <StackPanel>
                     <StackPanel Visibility="{Binding Detail.SystemPrompt, Converter={StaticResource StringToVis}}" Margin="0,0,0,8">
-                        <TextBlock Text="Sistem promptu" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{h:Tr History.SystemPrompt}" Style="{StaticResource SectionLabel}" />
                         <TextBox Text="{Binding Detail.SystemPrompt, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="70"
                                  VerticalScrollBarVisibility="Auto" />
                     </StackPanel>
-                    <TextBlock Text="Prompt" Style="{StaticResource SectionLabel}" />
+                    <TextBlock Text="{h:Tr History.Prompt}" Style="{StaticResource SectionLabel}" />
                     <TextBox Text="{Binding Detail.Prompt, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="130"
                              VerticalScrollBarVisibility="Auto" />
                 </StackPanel>

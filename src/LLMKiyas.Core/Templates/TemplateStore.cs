@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Storage;
 
 namespace LLMKiyas.Core.Templates;
@@ -12,14 +13,21 @@ public sealed record PromptTemplate
     public string? SystemPrompt { get; init; }
     public bool IsBuiltIn { get; init; }
 
-    public string DisplayName => $"{Category} · {Name}";
+    /// <summary>Listede görünen ad. Kullanıcı şablonlarının kategorisi etkin dilde gösterilir.</summary>
+    public string DisplayName => $"{(IsBuiltIn ? Category : Loc.T("Templates.MyCategory"))} · {Name}";
     public override string ToString() => DisplayName;
 }
 
 /// <summary>Hazır şablonları ve kullanıcı şablonlarını (templates.json) yönetir.</summary>
 public sealed class TemplateStore(string filePath)
 {
-    public static IReadOnlyList<PromptTemplate> BuiltIn { get; } =
+    /// <summary>Etkin dildeki hazır şablonlar.</summary>
+    public static IReadOnlyList<PromptTemplate> BuiltIn => BuiltInFor(Loc.Language);
+
+    public static IReadOnlyList<PromptTemplate> BuiltInFor(AppLanguage language) =>
+        language == AppLanguage.English ? English : Turkish;
+
+    private static readonly IReadOnlyList<PromptTemplate> Turkish =
     [
         new()
         {
@@ -92,6 +100,82 @@ public sealed class TemplateStore(string filePath)
             IsBuiltIn = true, Category = "Veri", Name = "JSON çıkarma",
             Prompt = "Aşağıdaki metinden kişi bilgilerini çıkar ve yalnızca geçerli bir JSON döndür (ad, soyad, yas, sehir, meslek alanları):\n\n\"Merhaba, ben Zeynep Kaya. 24 yaşındayım, İzmir'de yaşıyorum ve yazılım geliştirici olarak çalışıyorum.\"",
             SystemPrompt = "Yalnızca JSON çıktısı ver, açıklama ekleme.",
+        },
+    ];
+
+    private static readonly IReadOnlyList<PromptTemplate> English =
+    [
+        new()
+        {
+            IsBuiltIn = true, Category = "Coding", Name = "Write a function",
+            Prompt = "Write an efficient C# function that checks whether a number is prime. Briefly explain how the code works and state its time complexity.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Coding", Name = "Find the bug",
+            Prompt = """
+                The following C# code has a bug. Find it, explain why it happens and write the corrected code.
+
+                int[] numbers = { 3, 7, 1, 9 };
+                int largest = 0;
+                for (int i = 0; i <= numbers.Length; i++)
+                {
+                    if (numbers[i] > largest) largest = numbers[i];
+                }
+                Console.WriteLine(largest);
+                """,
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Coding", Name = "SQL query",
+            Prompt = "There are two tables: Students(Id, Name, Department) and Grades(StudentId, Course, Grade). Write an SQL query that calculates the average grade of each department and lists the departments with an average above 70, from highest to lowest.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Logic", Name = "Chickens and cows",
+            Prompt = "A farm has chickens and cows. There are 30 heads and 74 legs in total. How many chickens and how many cows are there? Solve it step by step.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Logic", Name = "Trick question",
+            Prompt = "Sally has 3 brothers. Each of her brothers has 2 sisters. How many sisters does Sally have? Explain your answer.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Language", Name = "English → Turkish translation",
+            Prompt = "Translate the following text into natural, fluent Turkish:\n\n\"For our visual programming course, we built a desktop application that asks different AI models the same question and compares their answers in terms of speed, accuracy and cost.\"",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Language", Name = "Summarize text",
+            Prompt = "Summarize the following text in at most 3 bullet points:\n\n\"Large language models are AI models that are trained on very large collections of text and generate text by predicting the next word. They are used for many tasks such as question answering, translation, summarization and writing code. However, they sometimes produce information that is not true; this is called 'hallucination'. For this reason, it is recommended that a person verifies the model's output for important decisions.\"",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Language", Name = "Formal email",
+            Prompt = "Write a short, polite and formal email to my professor asking for a one-week extension on an assignment deadline. Reason: I have three exams that same week.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Creativity", Name = "Short poem",
+            Prompt = "Write a short rhyming poem of 4 stanzas about the friendship between artificial intelligence and humans.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Explaining", Name = "Explain simply",
+            Prompt = "Explain what quantum computers are as if you were talking to a 10-year-old, using an analogy from everyday life.",
+            SystemPrompt = "You are a patient and fun teacher. Use short sentences.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Knowledge", Name = "Accuracy test",
+            Prompt = "What is the longest river that flows entirely within Turkey, roughly how long is it and which sea does it flow into? Point out anything you are not sure about.",
+        },
+        new()
+        {
+            IsBuiltIn = true, Category = "Data", Name = "Extract JSON",
+            Prompt = "Extract the person's details from the text below and return only valid JSON (fields: firstName, lastName, age, city, occupation):\n\n\"Hi, I'm Emily Carter. I'm 24 years old, I live in Manchester and I work as a software developer.\"",
+            SystemPrompt = "Output JSON only, with no explanation.",
         },
     ];
 

@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -68,7 +69,7 @@ public sealed class OpenAiCompatibleProvider(ProviderInfo info, HttpClient http,
             if (error.ValueKind != JsonValueKind.Undefined)
             {
                 var msg = error.ValueKind == JsonValueKind.String ? error.GetString() : GetString(error, "message");
-                throw new LlmException($"Sağlayıcı akış sırasında hata bildirdi: {msg ?? error.ToString()}");
+                throw new LlmException(Loc.T("Error.StreamError", Loc.T("Report.ColProvider"), msg ?? error.ToString()));
             }
 
             if (root.TryGetProperty("choices", out var choices) && choices.ValueKind == JsonValueKind.Array)

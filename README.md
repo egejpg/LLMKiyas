@@ -15,6 +15,9 @@ C# · .NET 10 · WPF (MVVM) · Görsel Programlama dersi projesi
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e%20%7C%20English-E30A17)
+
+🇹🇷 **Türkçe** · 🇬🇧 [English](README.en.md)
 
 </div>
 
@@ -58,8 +61,9 @@ Ayrıntılı belgeler:
 | 🗂️ | **Geçmiş** | Her karşılaştırma SQLite veritabanına kaydedilir; Türkçe karakter duyarlı arama, tekrar çalıştırma, silme. |
 | 📤 | **Dışa aktarma** | Markdown, HTML (şık rapor sayfası) ve CSV (Excel uyumlu, Türkçe karakter sorunsuz). |
 | 📝 | **Prompt şablonları** | 12 hazır test promptu (kod, mantık, çeviri, özet, JSON…) ve kendi şablonlarını kaydetme. |
+| 🌐 | **Türkçe / English** | Arayüz iki dillidir; araç çubuğundaki **TR/EN** düğmesiyle yeniden başlatmadan anında değişir. İlk açılışta Windows dili algılanır. Hazır şablonlar, hata mesajları, raporlar ve sayı biçimleri de dile uyar. |
 | 🌗 | **Koyu / açık tema** | Windows 11 Fluent görünümü; pencere daralınca paneller otomatik olarak alt alta dizilir. |
-| 🛡️ | **Hata dayanıklılığı** | Bir model hata verse de diğerleri çalışır; hatalar Türkçe ve çözüm önerili gösterilir (ör. `ollama pull`). |
+| 🛡️ | **Hata dayanıklılığı** | Bir model hata verse de diğerleri çalışır; hatalar seçili dilde ve çözüm önerili gösterilir (ör. `ollama pull`). |
 
 ---
 
@@ -122,8 +126,8 @@ Bir prompt yazıp **Ctrl+Enter** — hepsi bu.
 |---|---|---|---|---|
 | Google Gemini | Ücretsiz katman | Gemini API | `gemini-flash-latest`, `gemini-pro-latest` | [AI Studio](https://aistudio.google.com/apikey) |
 | Groq | Ücretsiz katman | OpenAI uyumlu | `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | [Groq Console](https://console.groq.com/keys) |
-| Ollama (yerel) | Ücretsiz | Ollama API | `llama3.2`, `qwen3`, `gemma3`, `mistral` | Gerekmez |
-| LM Studio (yerel) | Ücretsiz | OpenAI uyumlu | Yüklediğiniz herhangi bir model | Gerekmez |
+| Ollama | Ücretsiz (yerel) | Ollama API | `llama3.2`, `qwen3`, `gemma3`, `mistral` | Gerekmez |
+| LM Studio | Ücretsiz (yerel) | OpenAI uyumlu | Yüklediğiniz herhangi bir model | Gerekmez |
 | OpenRouter | `:free` modeller ücretsiz | OpenAI uyumlu | `openrouter/auto`, `...:free` | [OpenRouter](https://openrouter.ai/keys) |
 | OpenAI | Ücretli | OpenAI | `gpt-5-mini`, `gpt-5` | [OpenAI](https://platform.openai.com/api-keys) |
 | DeepSeek | Ücretli (düşük) | OpenAI uyumlu | `deepseek-chat`, `deepseek-reasoner` | [DeepSeek](https://platform.deepseek.com/api_keys) |
@@ -143,6 +147,7 @@ model listesini API'den çeker. Model kutusuna istediğiniz model adını elle d
 | `Ctrl + H` | Geçmiş penceresi |
 | `Ctrl + ,` | Ayarlar |
 | `Ctrl + +` / `Ctrl + -` | Yanıt yazı boyutunu büyüt / küçült |
+| 🌐 **TR / EN** düğmesi | Arayüz dilini değiştir (Ayarlar → Genel → *Dil / Language* ile de seçilebilir) |
 
 **Ölçümler ne anlama geliyor?**
 
@@ -170,6 +175,10 @@ Tüm ayrıntılar: [Kullanım Kılavuzu](docs/KULLANIM.md)
 |---|---|
 | ![Hata mesajı](docs/images/hata-mesaji.png) | ![Fiyatlar](docs/images/ayarlar-fiyatlar.png) |
 
+| İngilizce arayüz | İngilizce geçmiş |
+|---|---|
+| ![English UI](docs/images/en-main-dark.png) | ![English history](docs/images/en-history.png) |
+
 ---
 
 ## Proje yapısı
@@ -184,7 +193,8 @@ LLMKiyas/
 │  │  ├─ Comparison/                # StreamRunner (akış + süre ölçümü), metrikler, kayıt modelleri
 │  │  ├─ History/                   # SQLite geçmiş deposu
 │  │  ├─ Export/                    # Markdown / HTML / CSV dışa aktarma
-│  │  ├─ Templates/                 # Hazır ve kullanıcı prompt şablonları
+│  │  ├─ Templates/                 # Hazır (TR + EN) ve kullanıcı prompt şablonları
+│  │  ├─ Localization/              # Loc sınıfı + tr.json / en.json çeviri tabloları
 │  │  └─ Storage/                   # Ayarlar modeli, JSON dosya deposu, veri klasörü
 │  └─ LLMKiyas/                     # WPF uygulaması (MVVM)
 │     ├─ Views/                     # MainWindow, SettingsWindow, HistoryWindow, InputDialog
@@ -206,15 +216,16 @@ Katmanlar, akış (streaming) mantığı ve yeni bir sağlayıcının nasıl ekl
 dotnet test
 ```
 
-28 birim testi, **hiçbir API anahtarı veya internet bağlantısı gerektirmeden** çalışır. Testler, sağlayıcıların gerçek
+37 birim testi, **hiçbir API anahtarı veya internet bağlantısı gerektirmeden** çalışır. Testler, sağlayıcıların gerçek
 akış (SSE / NDJSON) biçimlerini taklit eden sahte bir HTTP işleyicisi kullanır ve şunları doğrular:
 
 - Dört API ailesinin akış ayrıştırması ve token kullanım bilgisinin okunması
-- HTTP hatalarının Türkçe ve anlaşılır mesajlara çevrilmesi (401, 404, 429…)
+- HTTP hatalarının anlaşılır mesajlara çevrilmesi (401, 404, 429…), Türkçe ve İngilizce
+- Çeviri tablolarının eksiksizliği: iki dilde aynı anahtarlar ve yer tutucular, kodda/XAML'de kullanılan her anahtarın tabloda olması
 - `temperature` desteklemeyen modeller için otomatik yeniden deneme
 - Zaman aşımı, kullanıcı iptali (kısmi yanıtın korunması) ve boş yanıt durumları
 - SQLite geçmişi (Türkçe büyük/küçük harf duyarsız arama dahil)
-- Markdown/HTML/CSV dışa aktarma (CSV'de tırnak kaçışı, Excel formül enjeksiyonu koruması, UTF-8 BOM)
+- Markdown/HTML/CSV dışa aktarma, iki dilde de (CSV'de tırnak kaçışı, Excel formül enjeksiyonu koruması, UTF-8 BOM)
 - Bozuk ayar dosyasından kurtulma ve ayar değerlerinin sınırlandırılması
 
 GitHub Actions her push'ta projeyi derler, testleri çalıştırır ve tek dosyalık exe'yi yapı çıktısı (artifact) olarak üretir.

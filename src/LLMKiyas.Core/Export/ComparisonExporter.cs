@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using LLMKiyas.Core.Comparison;
+using LLMKiyas.Core.Localization;
 
 namespace LLMKiyas.Core.Export;
 
@@ -12,10 +13,9 @@ public enum ExportFormat
     Csv,
 }
 
-/// <summary>Karşılaştırmaları Markdown, HTML ve CSV biçimlerine dönüştürür.</summary>
+/// <summary>Karşılaştırmaları etkin arayüz dilinde Markdown, HTML ve CSV biçimlerine dönüştürür.</summary>
 public static class ComparisonExporter
 {
-    private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     public static string FileExtension(ExportFormat format) => format switch
@@ -27,9 +27,9 @@ public static class ComparisonExporter
 
     public static string FileFilter(ExportFormat format) => format switch
     {
-        ExportFormat.Markdown => "Markdown dosyası (*.md)|*.md",
-        ExportFormat.Html => "HTML sayfası (*.html)|*.html",
-        _ => "CSV tablosu (*.csv)|*.csv",
+        ExportFormat.Markdown => Loc.T("Export.FilterMarkdown"),
+        ExportFormat.Html => Loc.T("Export.FilterHtml"),
+        _ => Loc.T("Export.FilterCsv"),
     };
 
     public static string Export(IReadOnlyList<ComparisonRecord> records, ExportFormat format) => format switch
@@ -48,29 +48,37 @@ public static class ComparisonExporter
 
     // ---------- Biçimlendirme yardımcıları ----------
 
+    private static CultureInfo C => Loc.Culture;
+
+    private static string DateText(DateTime date) => date.ToString(Loc.T("Format.DateTime"), C);
+
     public static string FormatMs(long? ms) => ms switch
     {
         null => "—",
         < 1000 => $"{ms} ms",
-        _ => (ms.Value / 1000.0).ToString("0.00", Tr) + " sn",
+        _ => FormatSeconds(ms.Value / 1000.0, "0.00"),
     };
 
+    /// <summary>Saniye değerini etkin dilin birimiyle yazar ("1,50 sn" / "1.50 s").</summary>
+    public static string FormatSeconds(double seconds, string format = "0.0") =>
+        Loc.T("Unit.Seconds", seconds.ToString(format, C));
+
     public static string FormatTokens(int? tokens, bool estimated) =>
-        tokens is null ? "—" : (estimated ? "≈" : "") + tokens.Value.ToString("N0", Tr);
+        tokens is null ? "—" : (estimated ? "≈" : "") + tokens.Value.ToString("N0", C);
 
     public static string FormatTps(double? tps) => tps switch
     {
         null => "—",
-        >= 100 => tps.Value.ToString("0", Tr) + " tok/sn",
-        _ => tps.Value.ToString("0.0", Tr) + " tok/sn",
+        >= 100 => Loc.T("Unit.TokensPerSecond", tps.Value.ToString("0", C)),
+        _ => Loc.T("Unit.TokensPerSecond", tps.Value.ToString("0.0", C)),
     };
 
     public static string FormatCost(decimal? cost) => cost switch
     {
         null => "—",
-        0m => "Ücretsiz",
-        < 0.0001m => "< $0,0001",
-        _ => "$" + cost.Value.ToString("0.0000", Tr),
+        0m => Loc.T("Cost.Free"),
+        < 0.0001m => "< $" + 0.0001m.ToString("0.0000", C),
+        _ => "$" + cost.Value.ToString("0.0000", C),
     };
 
     // ---------- Markdown ----------
@@ -78,22 +86,24 @@ public static class ComparisonExporter
     public static string ToMarkdown(IReadOnlyList<ComparisonRecord> records)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# LLM Kıyas Raporu").AppendLine();
-        sb.AppendLine($"_Oluşturulma: {DateTime.Now.ToString("dd.MM.yyyy HH:mm", Tr)} · {records.Count} karşılaştırma_").AppendLine();
+        sb.AppendLine($"# {Loc.T("Report.Title")}").AppendLine();
+        sb.AppendLine($"_{Loc.T("Report.Generated", DateText(DateTime.Now), records.Count)}_").AppendLine();
 
         foreach (var rec in records)
         {
-            sb.AppendLine($"## Karşılaştırma — {rec.CreatedAt.ToString("dd.MM.yyyy HH:mm", Tr)}").AppendLine();
-            sb.AppendLine($"**Sıcaklık:** {rec.Temperature.ToString("0.0#", Tr)} · **Maks. token:** {rec.MaxTokens}").AppendLine();
+            sb.AppendLine($"## {Loc.T("Report.Comparison", DateText(rec.CreatedAt))}").AppendLine();
+            sb.AppendLine($"**{Loc.T("Report.Temperature")}:** {rec.Temperature.ToString("0.0#", C)} · **{Loc.T("Report.MaxTokens")}:** {rec.MaxTokens}").AppendLine();
             if (!string.IsNullOrWhiteSpace(rec.SystemPrompt))
             {
-                sb.AppendLine("**Sistem promptu:**").AppendLine();
+                sb.AppendLine($"**{Loc.T("Report.SystemPrompt")}:**").AppendLine();
                 AppendFenced(sb, rec.SystemPrompt);
             }
             sb.AppendLine("**Prompt:**").AppendLine();
             AppendFenced(sb, rec.Prompt);
 
-            sb.AppendLine("| # | Sağlayıcı | Model | Durum | İlk token | Toplam süre | Girdi | Çıktı | Hız | Maliyet |");
+            sb.AppendLine($"| # | {Loc.T("Report.ColProvider")} | Model | {Loc.T("Report.ColStatus")} | {Loc.T("Report.ColTtft")} | " +
+                          $"{Loc.T("Report.ColTotal")} | {Loc.T("Report.ColInput")} | {Loc.T("Report.ColOutput")} | " +
+                          $"{Loc.T("Report.ColSpeed")} | {Loc.T("Report.ColCost")} |");
             sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
             foreach (var r in rec.Results)
             {
@@ -131,13 +141,13 @@ public static class ComparisonExporter
         static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
 
         var sb = new StringBuilder();
-        sb.AppendLine("""
+        sb.AppendLine($$"""
             <!DOCTYPE html>
-            <html lang="tr">
+            <html lang="{{Loc.Code}}">
             <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>LLM Kıyas Raporu</title>
+            <title>{{E(Loc.T("Report.Title"))}}</title>
             <style>
               :root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --text:#1d2129; --muted:#5f6673; --line:#dfe3ea; --accent:#3b6fe0; }
               @media (prefers-color-scheme: dark) { :root { --bg:#16181d; --card:#1f232a; --text:#e7e9ee; --muted:#9aa2b1; --line:#323843; --accent:#7aa2ff; } }
@@ -160,23 +170,28 @@ public static class ComparisonExporter
             </style>
             </head>
             <body>
-            <h1>LLM Kıyas Raporu</h1>
+            <h1>{{E(Loc.T("Report.Title"))}}</h1>
             """);
-        sb.AppendLine($"<div class=\"meta\">Oluşturulma: {DateTime.Now.ToString("dd.MM.yyyy HH:mm", Tr)} · {records.Count} karşılaştırma</div>");
+        sb.AppendLine($"<div class=\"meta\">{E(Loc.T("Report.Generated", DateText(DateTime.Now), records.Count))}</div>");
 
         foreach (var rec in records)
         {
             sb.AppendLine("<section class=\"cmp\">");
-            sb.AppendLine($"<h2>Karşılaştırma — {rec.CreatedAt.ToString("dd.MM.yyyy HH:mm", Tr)}</h2>");
-            sb.AppendLine($"<div class=\"meta\" style=\"margin-bottom:10px\">Sıcaklık: {rec.Temperature.ToString("0.0#", Tr)} · Maks. token: {rec.MaxTokens}</div>");
+            sb.AppendLine($"<h2>{E(Loc.T("Report.Comparison", DateText(rec.CreatedAt)))}</h2>");
+            sb.AppendLine($"<div class=\"meta\" style=\"margin-bottom:10px\">{E(Loc.T("Report.Temperature"))}: {rec.Temperature.ToString("0.0#", C)} · " +
+                          $"{E(Loc.T("Report.MaxTokens"))}: {rec.MaxTokens}</div>");
             if (!string.IsNullOrWhiteSpace(rec.SystemPrompt))
-                sb.AppendLine($"<div class=\"label\">Sistem promptu</div><div class=\"prompt\">{E(rec.SystemPrompt)}</div>");
+                sb.AppendLine($"<div class=\"label\">{E(Loc.T("Report.SystemPrompt"))}</div><div class=\"prompt\">{E(rec.SystemPrompt)}</div>");
             sb.AppendLine($"<div class=\"label\">Prompt</div><div class=\"prompt\">{E(rec.Prompt)}</div>");
 
-            sb.AppendLine("<table><tr><th>#</th><th>Sağlayıcı</th><th>Model</th><th>Durum</th><th>İlk token</th><th>Toplam</th><th>Girdi</th><th>Çıktı</th><th>Hız</th><th>Maliyet</th></tr>");
+            sb.AppendLine("<table><tr><th>#</th>" + string.Concat(new[]
+                {
+                    Loc.T("Report.ColProvider"), "Model", Loc.T("Report.ColStatus"), Loc.T("Report.ColTtft"), Loc.T("Report.ColTotal"),
+                    Loc.T("Report.ColInput"), Loc.T("Report.ColOutput"), Loc.T("Report.ColSpeed"), Loc.T("Report.ColCost"),
+                }.Select(h => $"<th>{E(h)}</th>")) + "</tr>");
             foreach (var r in rec.Results)
             {
-                sb.AppendLine($"<tr><td>{r.Slot}</td><td>{E(r.ProviderName)}</td><td><code>{E(r.Model)}</code></td><td>{r.StatusText}</td>" +
+                sb.AppendLine($"<tr><td>{r.Slot}</td><td>{E(r.ProviderName)}</td><td><code>{E(r.Model)}</code></td><td>{E(r.StatusText)}</td>" +
                               $"<td>{FormatMs(r.TtftMs)}</td><td>{FormatMs(r.TotalMs)}</td><td>{FormatTokens(r.InputTokens, r.TokensEstimated)}</td>" +
                               $"<td>{FormatTokens(r.OutputTokens, r.TokensEstimated)}</td><td>{FormatTps(r.TokensPerSecond)}</td><td>{E(FormatCost(r.CostUsd))}</td></tr>");
             }
@@ -199,17 +214,24 @@ public static class ComparisonExporter
 
     // ---------- CSV ----------
 
-    /// <summary>Her satır bir model sonucudur. Ayraç olarak Türkçe Excel'in beklediği noktalı virgül kullanılır.</summary>
+    /// <summary>Etkin dilde CSV hücre ayracı.</summary>
+    public static char CsvSeparator => Loc.Language == AppLanguage.English ? ',' : ';';
+
+    /// <summary>
+    /// Her satır bir model sonucudur. Ayraç, o dilde Excel'in beklediği karakterdir:
+    /// Türkçede (ondalık virgül kullanıldığı için) noktalı virgül, İngilizcede virgül.
+    /// </summary>
     public static string ToCsv(IReadOnlyList<ComparisonRecord> records)
     {
-        const char sep = ';';
+        var sep = CsvSeparator;
         var sb = new StringBuilder();
         string[] header =
         [
-            "Tarih", "Prompt", "Sistem Promptu", "Sıcaklık", "Maks Token", "Panel", "Sağlayıcı", "Model", "Durum",
-            "İlk Token (ms)", "Toplam Süre (ms)", "Girdi Token", "Çıktı Token", "Token Tahmini", "Hız (tok/sn)",
-            "Maliyet (USD)", "Hata", "Yanıt",
+            "Csv.Date", "Csv.Prompt", "Csv.SystemPrompt", "Csv.Temperature", "Csv.MaxTokens", "Csv.Panel", "Csv.Provider",
+            "Csv.Model", "Csv.Status", "Csv.Ttft", "Csv.Total", "Csv.InputTokens", "Csv.OutputTokens", "Csv.Estimated",
+            "Csv.Speed", "Csv.Cost", "Csv.Error", "Csv.Response",
         ];
+        header = header.Select(Loc.T).ToArray();
         sb.AppendLine(string.Join(sep, header.Select(Csv)));
 
         foreach (var rec in records)
@@ -221,7 +243,7 @@ public static class ComparisonExporter
                     rec.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss", Inv),
                     rec.Prompt,
                     rec.SystemPrompt ?? "",
-                    rec.Temperature.ToString("0.0#", Tr),
+                    rec.Temperature.ToString("0.0#", C),
                     rec.MaxTokens.ToString(Inv),
                     r.Slot.ToString(Inv),
                     r.ProviderName,
@@ -231,9 +253,9 @@ public static class ComparisonExporter
                     r.TotalMs.ToString(Inv),
                     r.InputTokens?.ToString(Inv) ?? "",
                     r.OutputTokens?.ToString(Inv) ?? "",
-                    r.TokensEstimated ? "Evet" : "Hayır",
-                    r.TokensPerSecond?.ToString("0.0", Tr) ?? "",
-                    r.CostUsd?.ToString("0.######", Tr) ?? "",
+                    r.TokensEstimated ? Loc.T("Csv.Yes") : Loc.T("Csv.No"),
+                    r.TokensPerSecond?.ToString("0.0", C) ?? "",
+                    r.CostUsd?.ToString("0.######", C) ?? "",
                     r.Error ?? "",
                     r.Response,
                 ];
@@ -246,7 +268,7 @@ public static class ComparisonExporter
         {
             var needsQuotes = value.IndexOfAny([';', '"', '\n', '\r', ',']) >= 0 || value.StartsWith(' ') || value.EndsWith(' ');
             // Excel'de formül enjeksiyonunu önle (=, +, -, @ ile başlayan hücreler).
-            if (value.Length > 0 && "=+-@".Contains(value[0]) && !double.TryParse(value, NumberStyles.Any, Tr, out _))
+            if (value.Length > 0 && "=+-@".Contains(value[0]) && !double.TryParse(value, NumberStyles.Any, C, out _))
             {
                 value = "'" + value;
             }

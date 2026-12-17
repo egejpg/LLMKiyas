@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using LLMKiyas.Core.Comparison;
 using LLMKiyas.Core.Export;
 using LLMKiyas.Core.History;
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Services;
 
 namespace LLMKiyas.ViewModels;
@@ -72,13 +73,13 @@ public sealed partial class HistoryViewModel : ObservableObject
             foreach (var i in items) Items.Add(i);
             var total = _services.History.Count();
             CountText = string.IsNullOrWhiteSpace(Query)
-                ? $"{total} kayıt"
-                : $"{items.Count} / {total} kayıt eşleşti";
+                ? Loc.T("History.Count", total)
+                : Loc.T("History.CountFiltered", items.Count, total);
         }
         catch (Exception ex)
         {
             Logger.Log("Geçmiş okunamadı", ex);
-            CountText = $"Geçmiş okunamadı: {ex.Message}";
+            CountText = Loc.T("History.ReadFailed", ex.Message);
         }
         SelectedItem = Items.FirstOrDefault(i => i.Id == selectedId) ?? Items.FirstOrDefault();
         ExportAllCommand.NotifyCanExecuteChanged();
@@ -92,7 +93,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     private void Delete()
     {
         if (SelectedItem is not { } item) return;
-        if (!Dialogs.Confirm($"Bu karşılaştırma silinsin mi?\n\n{item.PromptPreview}")) return;
+        if (!Dialogs.Confirm(Loc.T("History.DeleteConfirm", item.PromptPreview))) return;
         var index = Items.IndexOf(item);
         _services.History.Delete(item.Id);
         Refresh();
@@ -102,7 +103,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasItems))]
     private void ClearAll()
     {
-        if (!Dialogs.Confirm($"Tüm geçmiş ({_services.History.Count()} kayıt) kalıcı olarak silinsin mi? Bu işlem geri alınamaz.")) return;
+        if (!Dialogs.Confirm(Loc.T("History.ClearConfirm", _services.History.Count()))) return;
         _services.History.Clear();
         Refresh();
     }
@@ -132,6 +133,6 @@ public sealed partial class HistoryViewModel : ObservableObject
     private void ExportAll(ExportFormat format)
     {
         var records = _services.History.GetMany(Items.Select(i => i.Id));
-        MainViewModel.ExportRecords(records, format, $"llm-kiyas-gecmis-{DateTime.Now:yyyyMMdd}");
+        MainViewModel.ExportRecords(records, format, $"{Loc.T("Export.HistoryFileName")}-{DateTime.Now:yyyyMMdd}");
     }
 }

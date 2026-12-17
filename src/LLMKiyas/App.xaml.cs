@@ -1,8 +1,9 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Storage;
 using LLMKiyas.Services;
 using LLMKiyas.ViewModels;
@@ -16,12 +17,9 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        // Sayı/tarih biçimleri Türkçe olsun (0,7 gibi).
-        var tr = CultureInfo.GetCultureInfo("tr-TR");
-        CultureInfo.DefaultThreadCurrentCulture = tr;
-        CultureInfo.DefaultThreadCurrentUICulture = tr;
-        var language = XmlLanguage.GetLanguage(tr.IetfLanguageTag);
-        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(language));
+        // Ayarlar okunana kadar Windows'un diline göre başla (başlatma hata mesajı da doğru dilde çıksın).
+        Loc.Language = Loc.DetectSystemLanguage();
+        Loc.ApplyCulture();
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += (_, args) =>
@@ -41,11 +39,21 @@ public partial class App : Application
         catch (Exception ex)
         {
             Logger.Log("Başlatma hatası", ex);
-            MessageBox.Show($"Uygulama başlatılamadı:\n{ex.Message}\n\nVeri klasörü: {AppPaths.DataDirectory}",
+            MessageBox.Show(Loc.T("App.StartFailed", ex.Message, AppPaths.DataDirectory),
                 "LLM Kıyas", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
+
+        // Arayüz dili: kayıtlıysa o, değilse (ilk açılış) Windows'un dili. Sayı/tarih biçimleri de bu dile uyar.
+        var settings = Services.Settings;
+        if (settings.Language is null)
+        {
+            settings.Language = Loc.DetectSystemLanguage();
+            Services.SaveSettings();
+        }
+        Loc.Language = settings.Language.Value;
+        Loc.ApplyCulture();
 
         // Sıra önemli: önce Fluent teması + palet, sonra Fluent stillerine dayanan kendi stillerimiz.
         ThemeService.Apply(Services.Settings.Theme);
@@ -57,8 +65,7 @@ public partial class App : Application
         if (Services.Secrets.LastLoadFailed)
         {
             MessageBox.Show(
-                "Kayıtlı API anahtarları çözülemedi (dosya başka bir Windows kullanıcısına ait veya bozuk). " +
-                "Lütfen anahtarları Ayarlar penceresinden yeniden girin.",
+                Loc.T("App.SecretsUnreadable"),
                 "LLM Kıyas", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
@@ -71,8 +78,7 @@ public partial class App : Application
     {
         Logger.Log("Arayüz hatası", e.Exception);
         MessageBox.Show(
-            $"Beklenmeyen bir hata oluştu, ancak uygulama çalışmaya devam ediyor.\n\n{e.Exception.Message}\n\n" +
-            $"Ayrıntılar: {AppPaths.ErrorLog}",
+            Loc.T("App.UnexpectedError", e.Exception.Message, AppPaths.ErrorLog),
             "LLM Kıyas", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }

@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Diagnostics;
 using System.Text;
 using LLMKiyas.Core.Providers;
@@ -76,10 +77,10 @@ public static class StreamRunner
                 error = finishReason switch
                 {
                     "SAFETY" or "PROHIBITED_CONTENT" or "content_filter" or "refusal" =>
-                        $"Model yanıt vermeyi reddetti (filtre: {finishReason}).",
+                        Loc.T("Run.Refused", finishReason),
                     _ when IsLengthFinish(finishReason) =>
-                        "Model token sınırına yanıt yazamadan ulaştı (düşünme için harcamış olabilir). Maksimum token değerini artırın.",
-                    _ => "Model boş yanıt döndürdü.",
+                        Loc.T("Run.LengthEmpty"),
+                    _ => Loc.T("Run.Empty"),
                 };
                 status = RunStatus.Error;
             }
@@ -87,12 +88,12 @@ public static class StreamRunner
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             status = RunStatus.Cancelled;
-            error = "Kullanıcı tarafından durduruldu.";
+            error = Loc.T("Run.Cancelled");
         }
         catch (OperationCanceledException)
         {
             status = RunStatus.Error;
-            error = $"Zaman aşımı: {timeout.TotalSeconds:0} saniye içinde yanıt tamamlanmadı.";
+            error = Loc.T("Run.Timeout", timeout.TotalSeconds);
         }
         catch (LlmException ex)
         {
@@ -102,7 +103,7 @@ public static class StreamRunner
         catch (Exception ex)
         {
             status = RunStatus.Error;
-            error = $"Beklenmeyen hata: {ex.Message}";
+            error = Loc.T("Run.Unexpected", ex.Message);
         }
         sw.Stop();
 

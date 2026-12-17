@@ -10,6 +10,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         ThemeMode = Application.Current.ThemeMode;
+        Helpers.LocalizationSource.ApplyTo(this);
     }
 
     private void OnSaveClick(object sender, RoutedEventArgs e)

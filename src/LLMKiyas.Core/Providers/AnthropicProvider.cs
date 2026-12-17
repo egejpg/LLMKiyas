@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -98,7 +99,7 @@ public sealed class AnthropicProvider(ProviderInfo info, HttpClient http, string
                 case "error":
                 {
                     var error = GetObject(root, "error");
-                    throw new LlmException($"Claude akış sırasında hata bildirdi: {GetString(error, "message") ?? error.ToString()}");
+                    throw new LlmException(Loc.T("Error.StreamError", "Claude", GetString(error, "message") ?? error.ToString()));
                 }
             }
         }

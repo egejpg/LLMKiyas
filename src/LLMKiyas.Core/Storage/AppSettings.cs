@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Comparison;
 using LLMKiyas.Core.Providers;
 
@@ -37,6 +38,9 @@ public sealed class PriceEntry
 /// <summary>settings.json içinde saklanan ayarlar. API anahtarları burada DEĞİL, şifreli ayrı dosyada tutulur.</summary>
 public sealed class AppSettings
 {
+    /// <summary>Arayüz dili. İlk açılışta (null) Windows'un diline göre belirlenir.</summary>
+    public AppLanguage? Language { get; set; }
+
     public AppTheme Theme { get; set; } = AppTheme.Dark;
     public PanelLayoutMode LayoutMode { get; set; } = PanelLayoutMode.Auto;
     public double ResponseFontSize { get; set; } = 14;

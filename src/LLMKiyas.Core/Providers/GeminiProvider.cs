@@ -1,3 +1,4 @@
+using LLMKiyas.Core.Localization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -76,11 +77,11 @@ public sealed class GeminiProvider(ProviderInfo info, HttpClient http, string? b
             var root = doc.RootElement;
             var error = GetObject(root, "error");
             if (error.ValueKind == JsonValueKind.Object)
-                throw new LlmException($"Gemini akış sırasında hata bildirdi: {GetString(error, "message") ?? error.ToString()}");
+                throw new LlmException(Loc.T("Error.StreamError", "Gemini", GetString(error, "message") ?? error.ToString()));
 
             var feedback = GetObject(root, "promptFeedback");
             if (GetString(feedback, "blockReason") is { } blockReason)
-                throw new LlmException($"Gemini istemi engelledi (güvenlik filtresi): {blockReason}");
+                throw new LlmException(Loc.T("Error.GeminiBlocked", blockReason));
 
             if (root.TryGetProperty("candidates", out var candidates) && candidates.ValueKind == JsonValueKind.Array)
             {

@@ -1,0 +1,9 @@
+﻿<Application x:Class="LLMKiyas.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <!--
+        Kaynaklar (Fluent teması, renk paleti, stiller) App.xaml.cs içinde doğru sırayla yüklenir:
+        önce Fluent teması, sonra ona dayanan kendi stillerimiz.
+    -->
+</Application>

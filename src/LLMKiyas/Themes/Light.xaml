@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Açık tema renk paleti -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3F5F8" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#DCE1E8" />
+    <SolidColorBrush x:Key="SubtleBrush" Color="#EEF1F5" />
+    <SolidColorBrush x:Key="ResponseBackgroundBrush" Color="#FAFBFC" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1D2129" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#5F6673" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#2F64D6" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#16865A" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#C93838" />
+    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FDECEC" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#9A6A00" />
+    <SolidColorBrush x:Key="WarningBackgroundBrush" Color="#FFF5DC" />
+    <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#E3F5EC" />
+    <SolidColorBrush x:Key="Panel1Brush" Color="#2F64D6" />
+    <SolidColorBrush x:Key="Panel2Brush" Color="#8A4FCB" />
+    <SolidColorBrush x:Key="Panel3Brush" Color="#14937A" />
+</ResourceDictionary>

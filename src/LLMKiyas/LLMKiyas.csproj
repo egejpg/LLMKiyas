@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>LLMKiyas</RootNamespace>
+    <AssemblyName>LLMKiyas</AssemblyName>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>LLM Kıyas</Product>
+    <Description>Bir prompt'u üç farklı LLM'e aynı anda gönderip yanıtları karşılaştıran masaüstü uygulaması.</Description>
+    <Copyright>MIT Lisansı</Copyright>
+    <!-- WPF Fluent teması (.NET 9+) hâlâ "deneysel" olarak işaretli; bilinçli olarak kullanıyoruz. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Tek dosyalık, .NET kurulumu gerektirmeyen yayın (publish.ps1 tarafından kullanılır). -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LLMKiyas.Core\LLMKiyas.Core.csproj" />
+  </ItemGroup>
+
+</Project>

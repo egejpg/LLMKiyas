@@ -69,7 +69,9 @@ public sealed class AppSettings
     [
         new() { ProviderId = ProviderCatalog.Gemini.Id, Model = ProviderCatalog.Gemini.SuggestedModels[0] },
         new() { ProviderId = ProviderCatalog.Groq.Id, Model = ProviderCatalog.Groq.SuggestedModels[0] },
-        new() { ProviderId = ProviderCatalog.Ollama.Id, Model = ProviderCatalog.Ollama.SuggestedModels[0] },
+        // Üçüncü panel varsayılan olarak Groq'un büyük modeli: yeni kullanıcı hiçbir şey kurmadan iki ücretsiz anahtarla
+        // üç modeli karşılaştırabilir (Groq'ta küçük ve büyük model). Ollama isteyen için panelde tek tık kurulum var.
+        new() { ProviderId = ProviderCatalog.Groq.Id, Model = ProviderCatalog.Groq.SuggestedModels[1] },
     ];
 
     /// <summary>Okunan değerleri geçerli aralıklara çeker; eksik panelleri tamamlar.</summary>

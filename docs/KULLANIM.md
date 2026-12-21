@@ -63,6 +63,9 @@ Her panelin üst kısmında:
 - **Model** kutusu — listeden seçebilir **veya istediğiniz model adını yazabilirsiniz**.
 - **⟳ düğmesi** — sağlayıcının API'sinden güncel model listesini çeker ve listeye doldurur. Model adları zamanla değiştiği için yeni bir sağlayıcı seçtiğinizde bir kez basmanız önerilir.
 - Altındaki gri satır sağlayıcı hakkında bilgi verir. Turuncu **⚠ API anahtarı girilmemiş** yazıyorsa Ayarlar'dan anahtar ekleyin.
+- **Ollama (yerel)** seçiliyken panel Ollama'nın durumunu denetler ve gerekiyorsa sarı bir kutuda tek düğme gösterir:
+  **Ollama'yı kur**, **Başlat** veya **Modeli indir**. Düğmeye basınca ne indirileceği ve boyutu sorulur; onaylarsanız
+  işlem ilerleme çubuğuyla panelde yürür, **İptal** ile durdurulabilir. Model adını değiştirdiğinizde denetim yenilenir.
 
 Panel seçimleri otomatik kaydedilir; uygulamayı tekrar açtığınızda aynı modellerle başlarsınız.
 
@@ -185,7 +188,7 @@ Raporların başlıkları ve sayı biçimleri arayüz diline göre üretilir. CS
 | Sekme | İçerik |
 |---|---|
 | **API Anahtarları** | Her sağlayıcı için anahtar kutusu (gizli), **Göster**, **Test et** ve **Anahtar al ↗** (anahtar sayfasını tarayıcıda açar). |
-| **Sunucu Adresleri** | Her sağlayıcının API adresi. Ollama/LM Studio başka bir bilgisayarda veya farklı portta ise ya da bir proxy kullanıyorsanız değiştirin. **Varsayılan** düğmesi sıfırlar, **Test et** bağlantıyı dener. |
+| **Sunucu Adresleri** | Her sağlayıcının API adresi. Ollama/LM Studio başka bir bilgisayarda veya farklı portta ise ya da bir proxy kullanıyorsanız değiştirin. **Varsayılan** düğmesi sıfırlar, **Test et** bağlantıyı dener. Ollama satırındaki **Ollama'yı kur / model indir…** düğmesi sorduğu modeli hazır hâle getirir (gerekirse kurar ve başlatır). |
 | **Fiyatlar** | Maliyet tahmini için model fiyatları (1 milyon token başına USD; girdi ve çıktı ayrı). **+ Fiyat ekle** ile satır ekleyin, sağlayıcıyı seçin, model adını ana ekrandakiyle **birebir aynı** yazın. Ondalık ayırıcı virgüldür (0,15). |
 | **Genel** | Dil / Language, tema, panel düzeni, yanıt yazı boyutu, yanıtları biçimlendirme (Markdown) açık/kapalı, varsayılan zaman aşımı, geçmişe otomatik kaydetme, veri klasörü. |
 

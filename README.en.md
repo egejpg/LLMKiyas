@@ -62,7 +62,8 @@ Everything you need to get started is on this page.
 | 📝 | **Prompt templates** | 12 built-in test prompts (coding, logic, translation, summarizing, JSON…) plus your own. |
 | 🌐 | **Türkçe / English** | The UI is bilingual. The **TR/EN** button in the toolbar switches instantly, no restart needed. On first start the Windows display language is detected. Templates, error messages, reports and number formats follow the language. |
 | 🌗 | **Dark / light theme** | Windows 11 Fluent look; panels stack vertically when the window gets narrow. |
-| 🛡️ | **Fault tolerant** | If one model fails the others keep running; errors are explained with a fix (e.g. `ollama pull`). |
+| 🦙 | **One-click local models** | If Ollama is missing the panel shows **Install Ollama**, if it's stopped **Start**, if the model is missing **Download model**. No terminal: install (winget, or the official installer after its signature is verified), start and model download all happen inside the app with a progress bar. |
+| 🛡️ | **Fault tolerant** | If one model fails the others keep running; errors are explained with a fix. |
 
 ---
 
@@ -101,16 +102,31 @@ To build your own single-file exe: `.\publish.ps1` → see the `artifacts\` fold
 
 ## Connecting to free models (5 minutes)
 
-On first start the panels are set to **Google Gemini**, **Groq** and **Ollama**. All three can be used for free:
+On first start the panels are set to **Google Gemini** (`gemini-flash-latest`), **Groq** (`openai/gpt-oss-20b`) and
+**Groq** again (`openai/gpt-oss-120b`). So with **two free keys** you can compare three models without installing anything:
 
 | Provider | What to do | Time |
 |---|---|---|
 | **Google Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → sign in with Google → **Create API key** → copy | 1 min |
 | **Groq** | [console.groq.com/keys](https://console.groq.com/keys) → sign up → **Create API Key** → copy | 1 min |
-| **Ollama** (offline, no key) | [ollama.com/download](https://ollama.com/download) → install → run `ollama pull llama3.2` in a terminal | 3–5 min |
 
 Then open **Settings → API Keys** in the app, paste the keys, check them with **Test** and click **Save**.
 Type a prompt and press **Ctrl+Enter**. That's it.
+
+### Optional: an offline, keyless local model (Ollama) in one click
+
+Set a panel's provider to **Ollama (local)**. The app detects the state itself and shows a single button in the panel:
+
+| State | Button | What it does |
+|---|---|---|
+| Ollama not installed | **Install Ollama** | Installs Ollama silently with the Windows Package Manager (`winget`); without winget it downloads the official installer from ollama.com, **verifies its digital signature** and runs it. Then starts Ollama and downloads the model. No administrator rights needed. |
+| Installed but stopped | **Start** | Starts Ollama in the background (the app also does this automatically when Ollama is installed). |
+| Model not downloaded | **Download model** | Downloads the selected model (e.g. `llama3.2`, ~2 GB) with a progress bar. |
+
+Before each step the app tells you what will be downloaded and how much space it needs; **Cancel** stops it at any time.
+The same is available under **Settings → Server Addresses → Install Ollama / download model…**.
+
+![Downloading an Ollama model from the panel](docs/images/ollama-setup.png)
 
 > 💡 Only have one key? Switch the other panels to another provider or untick **Active** to turn them off.
 > You can also compare three models of the same provider (e.g. three Groq panels with different models).
@@ -214,7 +230,7 @@ that every table has the same keys and placeholders and that every key used in c
 dotnet test
 ```
 
-54 unit tests run **without any API key or internet connection**. They use a fake HTTP handler that reproduces the
+73 unit tests run **without any API key or internet connection**. They use a fake HTTP handler that reproduces the
 providers' real streaming formats (SSE / NDJSON) and check:
 
 - Streaming parsing and token usage for all four API families
@@ -250,8 +266,9 @@ GitHub Actions builds the project, runs the tests and produces the single-file e
 | `Invalid API key (HTTP 401)` | Copy the key again (no leading/trailing spaces) and press **Test** in Settings. |
 | `Rate or quota limit reached (HTTP 429)` | You hit the free-tier limit; wait a minute or pick another model. |
 | `Not found (HTTP 404)` | The model name is wrong or retired. Use the panel's **⟳** button to fetch the current list. |
-| `Could not connect to the server ... Is Ollama running?` | Start Ollama (llama icon in the taskbar) or run `ollama serve`. |
-| Ollama: `model 'x' not found` | Download it with `ollama pull x`. |
+| `Ollama is not installed` / `installed but not running` | Click **Install Ollama** / **Start** in the panel. |
+| `The "x" model has not been downloaded yet` | Click **Download model** in the panel. |
+| Ollama install fails | Check your internet connection and that at least 5 GB is free; otherwise install it manually from [ollama.com/download](https://ollama.com/download). |
 | `The model hit the token limit before writing an answer` | Reasoning models spend tokens on thinking; raise **Max tokens** (e.g. 8192). |
 | `NETSDK1045` when building from source | The .NET 10 SDK is missing: `winget install Microsoft.DotNet.SDK.10` |
 | Keys gone after reinstalling Windows | DPAPI keys are tied to your Windows account; enter them again. |

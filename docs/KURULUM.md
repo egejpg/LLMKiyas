@@ -150,6 +150,19 @@ Hız, bilgisayarınızın donanımına (özellikle ekran kartı ve RAM) bağlıd
 
 ### 5.1 Ollama
 
+**Kolay yol (önerilen, terminal gerekmez):** Uygulamada bir paneli **Ollama (yerel)** yapın ve panelde çıkan düğmeye basın:
+
+- **Ollama'yı kur** → Ollama'yı `winget` ile sessizce kurar (winget yoksa resmî kurulum dosyasını ollama.com'dan indirip
+  dijital imzasının "Ollama" tarafından atıldığını doğruladıktan sonra çalıştırır), başlatır ve modeli indirir.
+- **Başlat** → kurulu ama kapalı Ollama'yı arka planda başlatır. Ollama kuruluysa uygulama bunu kendisi de yapar.
+- **Modeli indir** → seçili modeli ilerleme çubuğuyla indirir.
+
+Yönetici izni gerekmez (Ollama kullanıcı klasörüne kurulur: `%LOCALAPPDATA%\Programs\Ollama`). En az 5 GB boş alan gerekir.
+Başka bir model indirmek için panelde model adını yazıp **Modeli indir**'e basın ya da **Ayarlar → Sunucu Adresleri →
+Ollama'yı kur / model indir…** düğmesini kullanın.
+
+**Elle kurulum (isteğe bağlı):**
+
 1. <https://ollama.com/download> → **Download for Windows** → kurulumu tamamlayın.
    Kurulumdan sonra Ollama arka planda çalışır (görev çubuğunun sağında lama simgesi).
 2. Bir terminal açın ve bir model indirin:
@@ -233,8 +246,10 @@ ARM64 veya 32-bit için: `.\publish.ps1 -Runtime win-arm64` / `.\publish.ps1 -Ru
 | `Bulunamadı (HTTP 404)` | Model adı hatalı ya da kaldırılmış | Paneldeki **⟳** ile güncel modelleri getirip seçin |
 | `Hız veya kota sınırı aşıldı (HTTP 429)` | Ücretsiz katman limiti | 1 dakika bekleyin, daha küçük model seçin |
 | `Sağlayıcı sunucusunda hata (HTTP 5xx)` | Servis geçici olarak sorunlu | Biraz sonra **Tekrar dene** |
-| `Sunucuya bağlanılamadı ... Ollama çalışıyor mu?` | Ollama kapalı | Başlat menüsünden Ollama'yı açın veya `ollama serve` |
-| `model 'x' not found — ollama pull ...` | Model indirilmemiş | `ollama pull x` |
+| `Ollama bu bilgisayarda kurulu değil` | Ollama yok | Paneldeki **Ollama'yı kur** düğmesi |
+| `Ollama kurulu ama çalışmıyor` | Ollama kapalı | Paneldeki **Başlat** düğmesi |
+| `"x" modeli henüz indirilmemiş` | Model indirilmemiş | Paneldeki **Modeli indir** düğmesi |
+| `Kurulum dosyasının dijital imzası doğrulanamadı` | İndirilen dosya bozuk veya değiştirilmiş | Tekrar deneyin; sürerse <https://ollama.com/download> adresinden elle kurun |
 | `Zaman aşımı: N saniye içinde ...` | Model yavaş (özellikle yerel) | Ana ekrandaki **Zaman aşımı** değerini artırın (ör. 300) |
 | `Model token sınırına yanıt yazamadan ulaştı` | Düşünen model tüm token'ları düşünmeye harcadı | **Maks. token**'ı artırın (ör. 8192) |
 | `Model yanıt vermeyi reddetti (filtre: SAFETY)` | Güvenlik filtresi | Prompt'u yeniden ifade edin |

@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LLMKiyas.Core.Comparison;
 using LLMKiyas.Core.Export;
+using LLMKiyas.Core.Local;
 using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Providers;
 using LLMKiyas.Core.Storage;
@@ -36,6 +37,9 @@ public sealed partial class PanelViewModel : ObservableObject
     private readonly Stopwatch _elapsed = new();
     private readonly Dictionary<string, IReadOnlyList<string>> _fetchedModels = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _modelFetchCts;
+    private readonly DispatcherTimer _localCheckTimer;
+    private CancellationTokenSource? _setupCts;
+    private int _localCheckVersion;
 
     // Bilgi notu çeviri anahtarıyla saklanır ki dil değişince yeniden yazılabilsin.
     private string? _noticeKey;
@@ -47,11 +51,23 @@ public sealed partial class PanelViewModel : ObservableObject
         _services = services;
         _flushTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(60) };
         _flushTimer.Tick += (_, _) => Flush();
+        // Model adı yazılırken her tuşta değil, yazma bitince kontrol et.
+        _localCheckTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+        _localCheckTimer.Tick += async (_, _) =>
+        {
+            _localCheckTimer.Stop();
+            await CheckLocalSetupAsync(autoStart: false);
+        };
+        OllamaSetupFlow.Changed += async (_, _) =>
+        {
+            if (!IsSettingUp) await CheckLocalSetupAsync(autoStart: false);
+        };
 
         SelectedProvider = ProviderCatalog.Find(config.ProviderId) ?? ProviderCatalog.Gemini;
         Model = string.IsNullOrWhiteSpace(config.Model) ? SelectedProvider.SuggestedModels.FirstOrDefault() ?? "" : config.Model;
         IsEnabled = config.Enabled;
         RefreshSuggestions();
+        // Not: SelectedProvider atanınca OnSelectedProviderChanged, Ollama'nın durumunu kontrol eder (gerekirse başlatır).
     }
 
     public int Slot { get; }
@@ -71,6 +87,37 @@ public sealed partial class PanelViewModel : ObservableObject
     [ObservableProperty] public partial string? ErrorMessage { get; set; }
     [ObservableProperty] public partial string? Notice { get; set; }
     [ObservableProperty] public partial bool IsFetchingModels { get; set; }
+
+    // ---- Ollama tek tık kurulum ----
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LocalActionText), nameof(LocalStatusText), nameof(ShowLocalSetup))]
+    public partial LocalAction LocalAction { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLocalSetup))]
+    public partial bool IsSettingUp { get; set; }
+
+    [ObservableProperty] public partial string SetupText { get; set; } = "";
+    [ObservableProperty] public partial double SetupProgress { get; set; }
+    [ObservableProperty] public partial bool SetupIndeterminate { get; set; } = true;
+
+    public bool ShowLocalSetup => LocalAction != LocalAction.None || IsSettingUp;
+
+    public string LocalStatusText => LocalAction switch
+    {
+        LocalAction.Install => Loc.T("Ollama.Status.NotInstalled"),
+        LocalAction.Start => Loc.T("Ollama.Status.NotRunning"),
+        LocalAction.PullModel => Loc.T("Ollama.Status.ModelMissing", Model.Trim()),
+        _ => "",
+    };
+
+    public string LocalActionText => LocalAction switch
+    {
+        LocalAction.Install => Loc.T("Ollama.Action.Install"),
+        LocalAction.Start => Loc.T("Ollama.Action.Start"),
+        LocalAction.PullModel => Loc.T("Ollama.Action.Pull"),
+        _ => "",
+    };
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(IsBusy), nameof(HasResult))]
@@ -118,6 +165,14 @@ public sealed partial class PanelViewModel : ObservableObject
             Model = newValue.SuggestedModels.FirstOrDefault() ?? "";
         RefreshSuggestions();
         RefreshProviderHint();
+        _ = CheckLocalSetupAsync(autoStart: true);
+    }
+
+    partial void OnModelChanged(string value)
+    {
+        if (SelectedProvider?.Id != ProviderCatalog.Ollama.Id) return;
+        _localCheckTimer.Stop();
+        _localCheckTimer.Start();
     }
 
     partial void OnIsEnabledChanged(bool value) => OnPropertyChanged(nameof(StatusText));
@@ -131,7 +186,98 @@ public sealed partial class PanelViewModel : ObservableObject
         RefreshProviderHint();
         if (LastResult is not null && !IsBusy) ShowMetrics(LastResult);
         if (_noticeKey is not null) Notice = Loc.T(_noticeKey, _noticeArgs);
+        OnPropertyChanged(nameof(LocalStatusText));
+        OnPropertyChanged(nameof(LocalActionText));
     }
+
+    /// <summary>
+    /// Ollama seçiliyse durumunu kontrol eder ve gerekirse "Kur / Başlat / Modeli indir" düğmesini gösterir.
+    /// <paramref name="autoStart"/> true ise kurulu ama kapalı Ollama sessizce başlatılır.
+    /// </summary>
+    public async Task CheckLocalSetupAsync(bool autoStart)
+    {
+        var version = ++_localCheckVersion;
+        if (SelectedProvider?.Id != ProviderCatalog.Ollama.Id)
+        {
+            LocalAction = LocalAction.None;
+            return;
+        }
+        try
+        {
+            var setup = OllamaSetupFlow.Create(_services);
+            var status = await setup.GetStatusAsync(Model.Trim());
+            if (status == OllamaStatus.NotRunning && autoStart && IsEnabled && !OllamaSetupFlow.IsBusy)
+            {
+                IsSettingUp = true;
+                SetupIndeterminate = true;
+                SetupText = Loc.T("Ollama.Step.Start");
+                try
+                {
+                    if (await OllamaSetupFlow.EnsureStartedAsync(_services))
+                        status = await setup.GetStatusAsync(Model.Trim());
+                }
+                finally
+                {
+                    IsSettingUp = false;
+                }
+            }
+            if (version == _localCheckVersion) LocalAction = OllamaSetupFlow.ActionFor(status);
+        }
+        catch (Exception ex)
+        {
+            Logger.Log("Ollama durumu kontrol edilemedi", ex);
+        }
+    }
+
+    /// <summary>Paneldeki tek tık düğmesi: onay al, kur/başlat/indir, ilerlemeyi göster.</summary>
+    [RelayCommand]
+    private async Task RunLocalActionAsync()
+    {
+        var action = LocalAction;
+        var model = Model.Trim();
+        if (action == LocalAction.None || !OllamaSetupFlow.Confirm(action, model)) return;
+
+        // Önceki "kurulu değil / model yok" hatası artık geçersiz: kurulum başlıyor.
+        ErrorMessage = null;
+        if (State == PanelState.Error) State = PanelState.Idle;
+        _setupCts = new CancellationTokenSource();
+        IsSettingUp = true;
+        SetupIndeterminate = true;
+        SetupProgress = 0;
+        var progress = new Progress<OllamaProgress>(p =>
+        {
+            SetupText = p.Message;
+            SetupIndeterminate = p.Fraction is null;
+            if (p.Fraction is { } f) SetupProgress = f;
+        });
+        try
+        {
+            if (await OllamaSetupFlow.RunAsync(OllamaSetupFlow.Create(_services), action, model, progress, _setupCts.Token))
+            {
+                SetNotice(action == LocalAction.Start ? "Ollama.Done.Started" : "Ollama.Done.Ready", model);
+                _fetchedModels.Remove(SelectedProvider.Id); // yeni indirilen model listede görünsün
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            SetNotice("Ollama.Cancelled");
+        }
+        catch (Exception ex)
+        {
+            if (ex is not LlmException) Logger.Log("Ollama kurulumu başarısız", ex);
+            Dialogs.Error(Loc.T("Ollama.Failed", ex.Message, OllamaSetup.DownloadPageUrl));
+        }
+        finally
+        {
+            IsSettingUp = false;
+            _setupCts.Dispose();
+            _setupCts = null;
+            await CheckLocalSetupAsync(autoStart: false);
+        }
+    }
+
+    [RelayCommand]
+    private void CancelLocalAction() => _setupCts?.Cancel();
 
     private void SetNotice(string? key, params object?[] args)
     {
@@ -257,6 +403,13 @@ public sealed partial class PanelViewModel : ObservableObject
             return null;
         }
 
+        var isOllama = SelectedProvider.Id == ProviderCatalog.Ollama.Id;
+        if (isOllama)
+        {
+            State = PanelState.Waiting;
+            await OllamaSetupFlow.EnsureStartedAsync(_services, ct);
+        }
+
         var provider = _services.CreateProvider(SelectedProvider);
         var request = baseRequest with { Model = model };
         var price = _services.Settings.GetPrice(SelectedProvider, model);
@@ -300,6 +453,13 @@ public sealed partial class PanelViewModel : ObservableObject
 
         LastResult = ResultRecord.From(Slot, SelectedProvider.Id, SelectedProvider.DisplayName, model, outcome);
         ShowMetrics(LastResult);
+
+        if (isOllama && outcome.Status == RunStatus.Error)
+        {
+            // Bağlantı/model hatasıysa ham hata yerine ne yapılacağını söyle ve tek tık düğmesini göster.
+            await CheckLocalSetupAsync(autoStart: false);
+            if (LocalAction != LocalAction.None) ErrorMessage = LocalStatusText + " " + Loc.T("Ollama.UseButton", LocalActionText);
+        }
         return LastResult;
     }
 

@@ -64,7 +64,8 @@ Ayrıntılı belgeler:
 | 📝 | **Prompt şablonları** | 12 hazır test promptu (kod, mantık, çeviri, özet, JSON…) ve kendi şablonlarını kaydetme. |
 | 🌐 | **Türkçe / English** | Arayüz iki dillidir; araç çubuğundaki **TR/EN** düğmesiyle yeniden başlatmadan anında değişir. İlk açılışta Windows dili algılanır. Hazır şablonlar, hata mesajları, raporlar ve sayı biçimleri de dile uyar. |
 | 🌗 | **Koyu / açık tema** | Windows 11 Fluent görünümü; pencere daralınca paneller otomatik olarak alt alta dizilir. |
-| 🛡️ | **Hata dayanıklılığı** | Bir model hata verse de diğerleri çalışır; hatalar seçili dilde ve çözüm önerili gösterilir (ör. `ollama pull`). |
+| 🦙 | **Tek tıkla yerel model** | Ollama kurulu değilse panelde **Ollama'yı kur**, kapalıysa **Başlat**, model yoksa **Modeli indir** düğmesi çıkar. Terminal gerekmez: kurulum (winget veya imzası doğrulanan resmî kurulum dosyası), başlatma ve model indirme ilerleme çubuğuyla uygulamanın içinden yapılır. |
+| 🛡️ | **Hata dayanıklılığı** | Bir model hata verse de diğerleri çalışır; hatalar seçili dilde ve çözüm önerili gösterilir. |
 
 ---
 
@@ -105,16 +106,31 @@ Kendi tek dosyalık exe'nizi üretmek için: `.\publish.ps1` → `artifacts\` kl
 
 ## Ücretsiz modellere bağlanma (5 dakika)
 
-Uygulama ilk açıldığında paneller **Google Gemini**, **Groq** ve **Ollama** olarak ayarlıdır. Üçü de ücretsiz kullanılabilir:
+Uygulama ilk açıldığında paneller **Google Gemini** (`gemini-flash-latest`), **Groq** (`openai/gpt-oss-20b`) ve yine
+**Groq** (`openai/gpt-oss-120b`) olarak ayarlıdır. Yani **iki ücretsiz anahtarla** hiçbir şey kurmadan üç modeli karşılaştırabilirsiniz:
 
 | Sağlayıcı | Ne yapmalı? | Süre |
 |---|---|---|
 | **Google Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → Google hesabıyla giriş → **Create API key** → anahtarı kopyala | 1 dk |
 | **Groq** | [console.groq.com/keys](https://console.groq.com/keys) → kayıt ol → **Create API Key** → kopyala | 1 dk |
-| **Ollama** (internetsiz, anahtarsız) | [ollama.com/download](https://ollama.com/download) → kur → terminalde `ollama pull llama3.2` | 3–5 dk |
 
 Ardından uygulamada **Ayarlar → API Anahtarları** sekmesine anahtarları yapıştırın, **Test et** ile doğrulayın ve **Kaydet**'e basın.
 Bir prompt yazıp **Ctrl+Enter** — hepsi bu.
+
+### İsteğe bağlı: internetsiz, anahtarsız yerel model (Ollama) — tek tık
+
+Bir panelin sağlayıcısını **Ollama (yerel)** yapın. Uygulama durumu kendisi algılar ve panelde tek bir düğme gösterir:
+
+| Durum | Düğme | Ne yapar? |
+|---|---|---|
+| Ollama kurulu değil | **Ollama'yı kur** | Ollama'yı Windows Paket Yöneticisi (`winget`) ile sessizce kurar; winget yoksa resmî kurulum dosyasını ollama.com'dan indirir, **dijital imzasını doğrular** ve kurar. Ardından başlatır ve modeli indirir. Yönetici izni gerekmez. |
+| Kurulu ama kapalı | **Başlat** | Ollama'yı arka planda başlatır (zaten kuruluysa uygulama bunu otomatik de yapar). |
+| Model indirilmemiş | **Modeli indir** | Seçili modeli (ör. `llama3.2`, ~2 GB) ilerleme çubuğuyla indirir. |
+
+Her adımdan önce ne indirileceği ve ne kadar yer kaplayacağı sorulur; **İptal** ile istediğiniz an durdurabilirsiniz.
+Aynı işlem **Ayarlar → Sunucu Adresleri → Ollama'yı kur / model indir…** düğmesiyle de yapılabilir.
+
+![Ollama modeli panelden indiriliyor](docs/images/ollama-setup.png)
 
 > 💡 Sadece bir anahtarınız varsa da sorun yok: diğer panelleri farklı bir sağlayıcıya çevirebilir ya da "Aktif" kutusunu kaldırarak kapatabilirsiniz.
 > Aynı sağlayıcının üç farklı modelini de karşılaştırabilirsiniz (ör. üç panel de Groq, farklı modeller).
@@ -222,7 +238,7 @@ Katmanlar, akış (streaming) mantığı ve yeni bir sağlayıcının nasıl ekl
 dotnet test
 ```
 
-54 birim testi, **hiçbir API anahtarı veya internet bağlantısı gerektirmeden** çalışır. Testler, sağlayıcıların gerçek
+73 birim testi, **hiçbir API anahtarı veya internet bağlantısı gerektirmeden** çalışır. Testler, sağlayıcıların gerçek
 akış (SSE / NDJSON) biçimlerini taklit eden sahte bir HTTP işleyicisi kullanır ve şunları doğrular:
 
 - Dört API ailesinin akış ayrıştırması ve token kullanım bilgisinin okunması
@@ -258,8 +274,9 @@ GitHub Actions her push'ta projeyi derler, testleri çalıştırır ve tek dosya
 | `API anahtarı geçersiz (HTTP 401)` | Anahtarı yeniden kopyalayın (başında/sonunda boşluk olmasın), Ayarlar'da **Test et**'e basın. |
 | `Hız veya kota sınırı aşıldı (HTTP 429)` | Ücretsiz katman limitine ulaştınız; bir dakika bekleyin veya başka model seçin. |
 | `Bulunamadı (HTTP 404)` | Model adı yanlış veya kaldırılmış. Paneldeki **⟳** ile güncel listeyi getirin. |
-| `Sunucuya bağlanılamadı ... Ollama çalışıyor mu?` | Ollama'yı başlatın (görev çubuğunda lama simgesi) veya terminalde `ollama serve`. |
-| Ollama: `model 'x' not found` | Terminalde `ollama pull x` ile modeli indirin. |
+| `Ollama bu bilgisayarda kurulu değil` / `kurulu ama çalışmıyor` | Paneldeki **Ollama'yı kur** / **Başlat** düğmesine basın. |
+| `"x" modeli henüz indirilmemiş` | Paneldeki **Modeli indir** düğmesine basın. |
+| Ollama kurulumu başarısız | İnternet bağlantısını ve en az 5 GB boş alan olduğunu kontrol edin; olmazsa [ollama.com/download](https://ollama.com/download) adresinden elle kurun. |
 | `Model token sınırına yanıt yazamadan ulaştı` | Düşünen modeller token harcar; **Maks. token** değerini artırın (ör. 8192). |
 | Kaynak koddan derlerken `NETSDK1045` | .NET 10 SDK kurulu değil: `winget install Microsoft.DotNet.SDK.10` |
 | Windows yeniden kurulduktan sonra anahtarlar kayboldu | DPAPI anahtarları Windows hesabına bağlıdır; anahtarları yeniden girin. |

@@ -1,24 +1,20 @@
 {
   "Language.Name": "English",
-
   "App.Title": "LLM Kıyas — AI Model Comparison",
   "App.Tagline": "One prompt · three models · side-by-side comparison",
   "App.StartFailed": "The app could not start:\n{0}\n\nData folder: {1}",
   "App.SecretsUnreadable": "The saved API keys could not be decrypted (the file belongs to another Windows user or is damaged). Please enter your keys again in the Settings window.",
   "App.UnexpectedError": "An unexpected error occurred, but the app is still running.\n\n{0}\n\nDetails: {1}",
-
   "Common.Cancel": "Cancel",
   "Common.Ok": "OK",
   "Common.Save": "Save",
   "Common.Test": "Test",
   "Common.OpenFailed": "Could not open: {0}\n{1}",
-
   "Format.DateTime": "yyyy-MM-dd HH:mm",
   "Unit.Seconds": "{0} s",
   "Unit.TokensPerSecond": "{0} tok/s",
   "Cost.Free": "Free",
   "Cost.None": "No price",
-
   "Main.History": "History",
   "Main.HistoryTip": "Past comparisons (Ctrl+H)",
   "Main.Export": "Export",
@@ -47,7 +43,6 @@
   "Main.FontSmallerTip": "Smaller (Ctrl+-)",
   "Main.FontLargerTip": "Larger (Ctrl++)",
   "Main.DataFolderTip": "Open the data folder (settings, history, templates)",
-
   "Main.ReadyNoKeys": "Ready · To get started, add at least one API key in Settings or use Ollama.",
   "Main.ReadyWithKeys": "Ready · API keys saved for {0} provider(s) · Ctrl+Enter to send",
   "Main.TemplateLoaded": "Template loaded: {0}",
@@ -65,7 +60,6 @@
   "Main.SettingsSaved": "Settings saved.",
   "Main.LoadedFromHistory": "Loaded from history: {0}",
   "Main.LanguageChanged": "Interface language set to English.",
-
   "Panel.Title": "Panel {0}",
   "Panel.Active": "Active",
   "Panel.ActiveTip": "Include this panel in the comparison",
@@ -87,7 +81,7 @@
   "Panel.LocalServer": "Local server: {0}",
   "Panel.NoKeyHint": "⚠ No API key — add one in Settings.",
   "Panel.NoModelsReturned": "{0} returned no models.",
-  "Panel.OllamaPullHint": "For example, run this in a terminal:  ollama pull llama3.2",
+  "Panel.OllamaPullHint": "Download a model with the panel's \"Download model\" button or Settings → Server Addresses → \"Install Ollama / download model…\" (e.g. llama3.2).",
   "Panel.ModelsFound": "{0} model(s) found. Pick one from the list.",
   "Panel.ModelListTimeout": "Could not get the model list: timed out.",
   "Panel.ModelListFailed": "Could not get the model list.\n\n{0}",
@@ -98,7 +92,6 @@
   "Panel.NoticeTruncated": "The response was cut off at the max token limit.",
   "Panel.NoticeEstimated": "≈ Token counts are estimates (the provider did not report them).",
   "Panel.NoticeFromHistory": "Loaded from history.",
-
   "State.Idle": "Ready",
   "State.Disabled": "Disabled",
   "State.Waiting": "Waiting for response…",
@@ -107,7 +100,6 @@
   "State.Completed": "Completed",
   "State.Error": "Error",
   "State.Cancelled": "Stopped",
-
   "Metric.Ttft": "First token",
   "Metric.TtftTip": "Time until the first visible part of the response arrived",
   "Metric.Total": "Total",
@@ -117,7 +109,6 @@
   "Metric.SpeedTip": "Generation speed: output tokens per second",
   "Metric.Cost": "Cost",
   "Metric.CostTip": "Estimated cost, from the Settings > Prices table",
-
   "Templates.MyCategory": "My Templates",
   "Templates.NeedPrompt": "Write a prompt first to save it as a template.",
   "Templates.AskName": "Template name:",
@@ -126,7 +117,6 @@
   "Templates.SaveFailed": "Could not save the template:\n{0}",
   "Templates.DeleteConfirm": "Delete the template \"{0}\"?",
   "Templates.Deleted": "Template deleted: {0}",
-
   "Export.Markdown": "Markdown (.md)",
   "Export.Html": "HTML page (.html)",
   "Export.Csv": "CSV table (.csv — Excel)",
@@ -136,7 +126,6 @@
   "Export.HistoryFileName": "llm-kiyas-history",
   "Export.SavedOpen": "Saved:\n{0}\n\nOpen the file now?",
   "Export.SaveFailed": "Could not save the file:\n{0}",
-
   "Report.Title": "LLM Kıyas Report",
   "Report.Generated": "Generated: {0} · {1} comparison(s)",
   "Report.Comparison": "Comparison — {0}",
@@ -151,7 +140,6 @@
   "Report.ColOutput": "Output",
   "Report.ColSpeed": "Speed",
   "Report.ColCost": "Cost",
-
   "Csv.Date": "Date",
   "Csv.Prompt": "Prompt",
   "Csv.SystemPrompt": "System Prompt",
@@ -172,7 +160,6 @@
   "Csv.Response": "Response",
   "Csv.Yes": "Yes",
   "Csv.No": "No",
-
   "Settings.Title": "Settings — LLM Kıyas",
   "Settings.TabKeys": "API Keys",
   "Settings.KeysInfo": "Keys are stored on this computer encrypted with Windows DPAPI; only your Windows account can decrypt them. They are never written to the project folder or the code. To start for free, a Google Gemini and a Groq key are enough; Ollama needs no key at all.",
@@ -217,7 +204,6 @@
   "Settings.PriceRowEmpty": "The price table has a row with an empty provider or model name. Fill it in or delete it.",
   "Settings.PriceNegative": "Prices cannot be negative.",
   "Settings.KeysSaveFailed": "Could not save the API keys:\n{0}",
-
   "History.Title": "History — LLM Kıyas",
   "History.SearchTip": "Search in prompts, model names and responses",
   "History.SearchPlaceholder": "Search: prompt, model or response…",
@@ -241,7 +227,6 @@
   "History.DeleteConfirm": "Delete this comparison?\n\n{0}",
   "History.ClearConfirm": "Permanently delete the whole history ({0} record(s))? This cannot be undone.",
   "History.MetricsLine": "First token {0} · Total {1} · {2} → {3} tokens · {4} · {5}",
-
   "Provider.gemini": "Has a free tier. Get a key from Google AI Studio.",
   "Provider.groq": "Has a free tier and runs open-source models very fast.",
   "Provider.ollama": "Runs open-source models on your own computer. No key needed.",
@@ -251,7 +236,6 @@
   "Provider.anthropic": "Paid. Claude models.",
   "Provider.lmstudio": "LM Studio's local server. No key needed.",
   "Provider.LocalName": "{0} (local)",
-
   "Error.NoApiKey": "No API key has been entered for {0}. Add it under Settings > API Keys.",
   "Error.CannotConnect": "Could not connect to the server.{0} ({1})",
   "Error.LocalNotRunning": " Is {0} running? Address: {1}",
@@ -267,12 +251,47 @@
   "Error.HttpOther": "Request failed",
   "Error.StreamError": "{0} reported an error during streaming: {1}",
   "Error.GeminiBlocked": "Gemini blocked the prompt (safety filter): {0}",
-  "Error.OllamaPull": " — To download the model, run in a terminal: ollama pull <model-name>",
-
+  "Error.OllamaPull": " — You can download it in one click with the panel's \"Download model\" button.",
   "Run.Refused": "The model refused to answer (filter: {0}).",
   "Run.LengthEmpty": "The model hit the token limit before writing an answer (it may have spent them on reasoning). Increase the max tokens value.",
   "Run.Empty": "The model returned an empty response.",
   "Run.Cancelled": "Stopped by the user.",
   "Run.Timeout": "Timeout: the response did not complete within {0:0} seconds.",
-  "Run.Unexpected": "Unexpected error: {0}"
+  "Run.Unexpected": "Unexpected error: {0}",
+  "Ollama.Status.NotInstalled": "Ollama is not installed on this computer.",
+  "Ollama.Status.NotRunning": "Ollama is installed but not running.",
+  "Ollama.Status.ModelMissing": "The \"{0}\" model has not been downloaded yet.",
+  "Ollama.Status.Remote": "Could not connect to the remote Ollama server. A remote server can't be installed or started from this computer; check the address.",
+  "Ollama.Action.Install": "Install Ollama",
+  "Ollama.Action.Start": "Start",
+  "Ollama.Action.Pull": "Download model",
+  "Ollama.UseButton": "Use the \"{0}\" button above to set it up in one click.",
+  "Ollama.Confirm.Install": "Ollama (free and open source) will be installed on this computer, then the \"{0}\" model will be downloaded.\n\n• Download: Ollama about 1 GB + model {1}\n• Disk space needed: at least 5 GB\n• Recommended memory: 8 GB RAM (may be slow with less)\n• Source: Windows Package Manager (winget) or ollama.com\n• No administrator rights needed; Ollama installs into your user folder\n\nThis can take a few minutes depending on your internet speed. Continue?",
+  "Ollama.Confirm.Pull": "The \"{0}\" model will be downloaded to Ollama ({1}).\n\nThis can take a few minutes depending on your internet speed. Continue?",
+  "Ollama.Confirm.ModelSize": "about {0} GB",
+  "Ollama.Confirm.ModelSizeUnknown": "size depends on the model, usually 1–10 GB",
+  "Ollama.Step.Winget": "Installing Ollama (Windows Package Manager)… This can take a few minutes.",
+  "Ollama.Step.Download": "Downloading the Ollama installer… {0} / {1}",
+  "Ollama.Step.Verify": "Verifying the installer's digital signature…",
+  "Ollama.Step.Install": "Installing Ollama…",
+  "Ollama.Step.Start": "Starting Ollama…",
+  "Ollama.Step.PullPrepare": "Preparing to download the model…",
+  "Ollama.Step.Pull": "Downloading the model… {0} / {1}",
+  "Ollama.Step.PullVerify": "Verifying the downloaded model…",
+  "Ollama.Step.PullDone": "Model downloaded.",
+  "Ollama.Done.Ready": "Ollama is ready; the \"{0}\" model can be used.",
+  "Ollama.Done.Started": "Ollama started.",
+  "Ollama.Cancelled": "Ollama setup/download was cancelled.",
+  "Ollama.Busy": "Another Ollama install or model download is in progress. Try again when it finishes.",
+  "Ollama.Failed": "The operation could not be completed:\n{0}\n\nYou can also install Ollama manually: {1}",
+  "Ollama.NotInstalled": "Ollama is not installed.",
+  "Ollama.StartFailed": "Ollama was started but did not respond within 30 seconds. Restart your computer and try again.",
+  "Ollama.InstallFailed": "The installation did not complete (exit code {0}).",
+  "Ollama.DownloadFailed": "Could not download the installer (HTTP {0}).",
+  "Ollama.BadSignature": "The downloaded installer's digital signature could not be verified (signer: {0}). It was not run, for your safety.",
+  "Ollama.PullFailed": "Could not download the \"{0}\" model: {1}",
+  "Ollama.PullIncomplete": "the connection closed before the download finished",
+  "Ollama.AskModel": "Ollama model to set up (e.g. llama3.2, qwen3, gemma3):",
+  "Settings.OllamaSetup": "Install Ollama / download model…",
+  "Settings.OllamaSetupTip": "Installs Ollama if missing, starts it if stopped and downloads the model you choose. No terminal needed."
 }

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LLMKiyas.Core.Local;
 using LLMKiyas.Core.Localization;
 using LLMKiyas.Core.Providers;
 using LLMKiyas.Core.Storage;
@@ -23,6 +24,7 @@ public sealed partial class ProviderSettingsRow : ObservableObject
     public string Description => Info.Description;
     public bool RequiresApiKey => Info.RequiresApiKey;
     public string LinkText => Loc.T(Info.IsLocal ? "Settings.Download" : "Settings.GetKey");
+    public bool IsOllama => Info.Id == ProviderCatalog.Ollama.Id;
 
     [ObservableProperty] public partial string ApiKey { get; set; }
     [ObservableProperty] public partial string BaseUrl { get; set; }
@@ -42,6 +44,48 @@ public sealed partial class ProviderSettingsRow : ObservableObject
 
     [RelayCommand]
     private void ResetBaseUrl() => BaseUrl = Info.DefaultBaseUrl;
+
+    /// <summary>Ollama satırı: sorulan modeli hazır hâle getirir (gerekirse Ollama'yı kurar/başlatır, modeli indirir).</summary>
+    [RelayCommand]
+    private async Task SetupOllamaAsync()
+    {
+        var model = Dialogs.AskText(Loc.T("Ollama.AskModel"), ProviderCatalog.Ollama.SuggestedModels[0])?.Trim();
+        if (string.IsNullOrEmpty(model)) return;
+
+        var setup = new OllamaSetup(ProviderFactory.SharedHttpClient, BaseUrl.Trim());
+        IsTesting = true;
+        TestSucceeded = true;
+        TestResult = Loc.T("Settings.Testing");
+        try
+        {
+            var status = await setup.GetStatusAsync(model);
+            if (status == OllamaStatus.RemoteUnreachable)
+            {
+                TestSucceeded = false;
+                TestResult = "✗ " + Loc.T("Ollama.Status.Remote");
+                return;
+            }
+            var action = OllamaSetupFlow.ActionFor(status);
+            if (action != LocalAction.None && !OllamaSetupFlow.Confirm(action, model))
+            {
+                TestResult = null;
+                return;
+            }
+            var progress = new Progress<OllamaProgress>(p =>
+                TestResult = p.Fraction is { } f ? $"{p.Message} · %{f * 100:0}" : p.Message);
+            if (await OllamaSetupFlow.RunAsync(setup, action, model, progress, CancellationToken.None))
+                TestResult = "✓ " + Loc.T("Ollama.Done.Ready", model);
+        }
+        catch (Exception ex)
+        {
+            TestSucceeded = false;
+            TestResult = "✗ " + ex.Message;
+        }
+        finally
+        {
+            IsTesting = false;
+        }
+    }
 
     /// <summary>Model listesini çekerek anahtarın/adresin çalıştığını doğrular.</summary>
     [RelayCommand]

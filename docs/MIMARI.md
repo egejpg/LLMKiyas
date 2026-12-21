@@ -64,6 +64,7 @@ flowchart LR
 | `Export/` | `ComparisonExporter`, `ExportFormat` | Markdown, HTML, CSV üretimi ve dile göre sayı/süre biçimlendirme. |
 | `Templates/` | `TemplateStore`, `PromptTemplate` | Türkçe ve İngilizce hazır şablonlar + `templates.json`. |
 | `Localization/` | `Loc`, `AppLanguage`, `tr.json`, `en.json` | Çeviri tabloları (gömülü kaynak), etkin dil ve kültür. |
+| `Local/` | `OllamaSetup`, `OllamaStatus`, `AuthenticodeVerifier` | Ollama'nın durumunu (kurulu mu, çalışıyor mu, model var mı) algılar; `winget` ile ya da imzası `WinVerifyTrust` ile doğrulanan resmî kurulum dosyasıyla kurar, `ollama serve` ile başlatır, `/api/pull` NDJSON akışından katman bazında toplanan ilerlemeyle model indirir. |
 | `Formatting/` | `MarkdownSupport` | Markdig ardışık düzeni, güvenli ayrıştırma (ham HTML kapalı, yalnızca http/https/mailto bağlantıları, resimler yüklenmez) ve HTML üretimi. |
 | `Storage/` | `AppSettings`, `JsonFileStore`, `AppPaths` | Ayar modeli, güvenli JSON okuma/yazma, veri klasörü. |
 
@@ -74,7 +75,7 @@ flowchart LR
 | `Views/` | `MainWindow`, `SettingsWindow`, `HistoryWindow`, `InputDialog` (XAML + ince code-behind) |
 | `Controls/` | `MarkdownView`: Markdig sözdizim ağacını WPF `FlowDocument`'e (Paragraph, List, Table, Hyperlink…) çeviren salt okunur `RichTextBox`. Akış sırasında en fazla 120 ms'de bir yeniden çizer; renkler tema kaynaklarına bağlıdır. |
 | `ViewModels/` | `MainViewModel` (karşılaştırma yönetimi), `PanelViewModel` (tek panel, akış tamponu), `SettingsViewModel`, `HistoryViewModel` |
-| `Services/` | `AppServices` (servis kabı), `SecretStore` (DPAPI), `ThemeService`, `Dialogs`, `Logger` |
+| `Services/` | `AppServices` (servis kabı), `SecretStore` (DPAPI), `ThemeService`, `Dialogs`, `Logger`, `OllamaSetupFlow` (paneller ve Ayarlar için ortak Ollama kurulum akışı: onay, tek seferde tek işlem, otomatik başlatma) |
 | `Helpers/` | Değer dönüştürücüler, `AutoScrollBehavior`, `PasswordBoxHelper`, `LocalizationSource` + `{h:Tr}` işaretleme uzantısı |
 | `Themes/` | `Dark.xaml`, `Light.xaml` (renk paletleri), `Styles.xaml` (kart, düğme, metin stilleri) |
 
@@ -285,6 +286,8 @@ Gerçek API'leri testlerde çağırmak anahtar, internet ve para gerektirir; son
   Böylece hem **yanıt ayrıştırma** hem de **istek gövdesi/başlıkları** (doğru URL, `Authorization`, `x-goog-api-key`, `anthropic-version`, `max_completion_tokens`…) doğrulanır.
 - `ScriptedProvider` (sahte `ILlmProvider`) gecikmeli parçalar üreterek `StreamRunner`'ın zaman aşımı, iptal ve ölçüm mantığını test eder.
 - `HistoryRepository` testleri geçici klasörde gerçek bir SQLite dosyası kullanır.
+- `OllamaSetupTests` sahte dosya sistemi (`OllamaEnvironment`) ve sahte HTTP ile her durumu, model indirme ilerlemesini/hatalarını ve
+  imza doğrulamasını (imzalı, imzasız ve bir baytı değiştirilmiş dosya) dener; testler gerçekten hiçbir şey kurmaz.
 - `LocalizationTests` çeviri tablolarını, İngilizce biçimlendirme/dışa aktarmayı ve kaynak koddaki tüm çeviri anahtarlarını denetler.
   Dil uygulama genelinde statik olduğu için test paralelliği kapalıdır (`DisableTestParallelization`).
 

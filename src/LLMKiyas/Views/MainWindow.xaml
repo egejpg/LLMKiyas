@@ -141,7 +141,8 @@
                                 ToolTip="{h:Tr Panel.RefreshModelsTip}" />
                     </Grid>
 
-                    <TextBlock Grid.Row="3" Text="{Binding ProviderHint}" Margin="2,5,0,0"
+                    <StackPanel Grid.Row="3">
+                    <TextBlock Text="{Binding ProviderHint}" Margin="2,5,0,0"
                                TextTrimming="CharacterEllipsis" ToolTip="{Binding ProviderHint}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
@@ -153,6 +154,29 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+
+                    <!-- Ollama: tek tıkla kur / başlat / modeli indir -->
+                    <Border Background="{DynamicResource WarningBackgroundBrush}" CornerRadius="8" Padding="10,8" Margin="0,8,0,0"
+                            Visibility="{Binding ShowLocalSetup, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <DockPanel Visibility="{Binding IsSettingUp, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                        Content="{Binding LocalActionText}" Command="{Binding RunLocalActionCommand}" />
+                                <TextBlock Text="{Binding LocalStatusText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource WarningBrush}" />
+                            </DockPanel>
+                            <StackPanel Visibility="{Binding IsSettingUp, Converter={StaticResource BoolToVis}}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{h:Tr Common.Cancel}" Command="{Binding CancelLocalActionCommand}"
+                                            Margin="10,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding SetupText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ProgressBar Height="4" Margin="0,8,0,0" Minimum="0" Maximum="1"
+                                             Value="{Binding SetupProgress, Mode=OneWay}" IsIndeterminate="{Binding SetupIndeterminate}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    </StackPanel>
 
                     <!-- Durum -->
                     <Grid Grid.Row="4" Margin="0,8,0,6">

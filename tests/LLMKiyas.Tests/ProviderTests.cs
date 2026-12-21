@@ -211,7 +211,8 @@ public class ProviderTests
     {
         var (http, _) = FakeHandler.Create(_ => FakeHandler.Text("""{"error":"model 'abc' not found"}""", HttpStatusCode.NotFound, "application/json"));
         var ex = await Assert.ThrowsAsync<LlmException>(() => Collect(ProviderFactory.Create(ProviderCatalog.Ollama, null, null, http)));
-        Assert.Contains("ollama pull", ex.Message);
+        Assert.Contains("Modeli indir", ex.Message); // terminal komutu yerine paneldeki tek tık düğmesini önerir
+        Assert.DoesNotContain("terminal", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

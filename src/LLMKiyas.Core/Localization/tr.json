@@ -1,24 +1,20 @@
 {
   "Language.Name": "Türkçe",
-
   "App.Title": "LLM Kıyas — Yapay Zekâ Modeli Karşılaştırma",
   "App.Tagline": "Bir prompt · üç model · yan yana karşılaştırma",
   "App.StartFailed": "Uygulama başlatılamadı:\n{0}\n\nVeri klasörü: {1}",
   "App.SecretsUnreadable": "Kayıtlı API anahtarları çözülemedi (dosya başka bir Windows kullanıcısına ait veya bozuk). Lütfen anahtarları Ayarlar penceresinden yeniden girin.",
   "App.UnexpectedError": "Beklenmeyen bir hata oluştu, ancak uygulama çalışmaya devam ediyor.\n\n{0}\n\nAyrıntılar: {1}",
-
   "Common.Cancel": "İptal",
   "Common.Ok": "Tamam",
   "Common.Save": "Kaydet",
   "Common.Test": "Test et",
   "Common.OpenFailed": "Açılamadı: {0}\n{1}",
-
   "Format.DateTime": "dd.MM.yyyy HH:mm",
   "Unit.Seconds": "{0} sn",
   "Unit.TokensPerSecond": "{0} tok/sn",
   "Cost.Free": "Ücretsiz",
   "Cost.None": "Fiyat yok",
-
   "Main.History": "Geçmiş",
   "Main.HistoryTip": "Geçmiş karşılaştırmalar (Ctrl+H)",
   "Main.Export": "Dışa aktar",
@@ -47,7 +43,6 @@
   "Main.FontSmallerTip": "Küçült (Ctrl+-)",
   "Main.FontLargerTip": "Büyüt (Ctrl++)",
   "Main.DataFolderTip": "Veri klasörünü aç (ayarlar, geçmiş, şablonlar)",
-
   "Main.ReadyNoKeys": "Hazır · Başlamak için Ayarlar'dan en az bir API anahtarı girin ya da Ollama'yı kullanın.",
   "Main.ReadyWithKeys": "Hazır · {0} sağlayıcı için API anahtarı kayıtlı · Göndermek için Ctrl+Enter",
   "Main.TemplateLoaded": "Şablon yüklendi: {0}",
@@ -65,7 +60,6 @@
   "Main.SettingsSaved": "Ayarlar kaydedildi.",
   "Main.LoadedFromHistory": "Geçmişten yüklendi: {0}",
   "Main.LanguageChanged": "Arayüz dili Türkçe olarak ayarlandı.",
-
   "Panel.Title": "Panel {0}",
   "Panel.Active": "Aktif",
   "Panel.ActiveTip": "Bu paneli karşılaştırmaya dahil et",
@@ -87,7 +81,7 @@
   "Panel.LocalServer": "Yerel sunucu: {0}",
   "Panel.NoKeyHint": "⚠ API anahtarı girilmemiş — Ayarlar'dan ekleyin.",
   "Panel.NoModelsReturned": "{0} hiç model döndürmedi.",
-  "Panel.OllamaPullHint": "Terminalde örneğin şunu çalıştırın:  ollama pull llama3.2",
+  "Panel.OllamaPullHint": "Paneldeki \"Modeli indir\" düğmesiyle ya da Ayarlar → Sunucu Adresleri → \"Ollama'yı kur / model indir…\" ile bir model indirebilirsiniz (ör. llama3.2).",
   "Panel.ModelsFound": "{0} model bulundu. Listeden seçebilirsiniz.",
   "Panel.ModelListTimeout": "Model listesi alınamadı: zaman aşımı.",
   "Panel.ModelListFailed": "Model listesi alınamadı.\n\n{0}",
@@ -98,7 +92,6 @@
   "Panel.NoticeTruncated": "Yanıt maksimum token sınırında kesildi.",
   "Panel.NoticeEstimated": "≈ Token sayıları tahminidir (sağlayıcı bildirmedi).",
   "Panel.NoticeFromHistory": "Geçmişten yüklendi.",
-
   "State.Idle": "Hazır",
   "State.Disabled": "Devre dışı",
   "State.Waiting": "Yanıt bekleniyor…",
@@ -107,7 +100,6 @@
   "State.Completed": "Tamamlandı",
   "State.Error": "Hata",
   "State.Cancelled": "Durduruldu",
-
   "Metric.Ttft": "İlk token",
   "Metric.TtftTip": "İlk görünür yanıt parçasının gelme süresi",
   "Metric.Total": "Toplam",
@@ -117,7 +109,6 @@
   "Metric.SpeedTip": "Üretim hızı: saniyedeki çıktı token sayısı",
   "Metric.Cost": "Maliyet",
   "Metric.CostTip": "Ayarlar > Fiyatlar tablosuna göre tahmini maliyet",
-
   "Templates.MyCategory": "Kendi Şablonlarım",
   "Templates.NeedPrompt": "Şablon olarak kaydetmek için önce bir prompt yazın.",
   "Templates.AskName": "Şablon adı:",
@@ -126,7 +117,6 @@
   "Templates.SaveFailed": "Şablon kaydedilemedi:\n{0}",
   "Templates.DeleteConfirm": "\"{0}\" şablonu silinsin mi?",
   "Templates.Deleted": "Şablon silindi: {0}",
-
   "Export.Markdown": "Markdown (.md)",
   "Export.Html": "HTML sayfası (.html)",
   "Export.Csv": "CSV tablosu (.csv — Excel)",
@@ -136,7 +126,6 @@
   "Export.HistoryFileName": "llm-kiyas-gecmis",
   "Export.SavedOpen": "Kaydedildi:\n{0}\n\nDosya şimdi açılsın mı?",
   "Export.SaveFailed": "Dosya kaydedilemedi:\n{0}",
-
   "Report.Title": "LLM Kıyas Raporu",
   "Report.Generated": "Oluşturulma: {0} · {1} karşılaştırma",
   "Report.Comparison": "Karşılaştırma — {0}",
@@ -151,7 +140,6 @@
   "Report.ColOutput": "Çıktı",
   "Report.ColSpeed": "Hız",
   "Report.ColCost": "Maliyet",
-
   "Csv.Date": "Tarih",
   "Csv.Prompt": "Prompt",
   "Csv.SystemPrompt": "Sistem Promptu",
@@ -172,7 +160,6 @@
   "Csv.Response": "Yanıt",
   "Csv.Yes": "Evet",
   "Csv.No": "Hayır",
-
   "Settings.Title": "Ayarlar — LLM Kıyas",
   "Settings.TabKeys": "API Anahtarları",
   "Settings.KeysInfo": "Anahtarlar bu bilgisayarda Windows DPAPI ile şifrelenerek saklanır; yalnızca sizin Windows hesabınız çözebilir. Proje klasörüne veya koda yazılmaz. Ücretsiz başlamak için Google Gemini ve Groq anahtarı yeterlidir; Ollama ise anahtar gerektirmez.",
@@ -217,7 +204,6 @@
   "Settings.PriceRowEmpty": "Fiyat tablosunda sağlayıcısı veya model adı boş bir satır var. Doldurun ya da silin.",
   "Settings.PriceNegative": "Fiyatlar negatif olamaz.",
   "Settings.KeysSaveFailed": "API anahtarları kaydedilemedi:\n{0}",
-
   "History.Title": "Geçmiş — LLM Kıyas",
   "History.SearchTip": "Prompt, model adı veya yanıt metninde ara",
   "History.SearchPlaceholder": "Ara: prompt, model veya yanıt…",
@@ -241,7 +227,6 @@
   "History.DeleteConfirm": "Bu karşılaştırma silinsin mi?\n\n{0}",
   "History.ClearConfirm": "Tüm geçmiş ({0} kayıt) kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
   "History.MetricsLine": "İlk token {0} · Toplam {1} · {2} → {3} token · {4} · {5}",
-
   "Provider.gemini": "Ücretsiz katmanı var. Anahtarı Google AI Studio'dan alın.",
   "Provider.groq": "Ücretsiz katmanı var, açık kaynak modelleri çok hızlı çalıştırır.",
   "Provider.ollama": "Açık kaynak modelleri kendi bilgisayarınızda çalıştırır. Anahtar gerekmez.",
@@ -251,7 +236,6 @@
   "Provider.anthropic": "Ücretli. Claude modelleri.",
   "Provider.lmstudio": "LM Studio'nun yerel sunucusu. Anahtar gerekmez.",
   "Provider.LocalName": "{0} (yerel)",
-
   "Error.NoApiKey": "{0} için API anahtarı girilmemiş. Ayarlar > API Anahtarları bölümünden ekleyin.",
   "Error.CannotConnect": "Sunucuya bağlanılamadı.{0} ({1})",
   "Error.LocalNotRunning": " {0} çalışıyor mu? Adres: {1}",
@@ -267,12 +251,47 @@
   "Error.HttpOther": "İstek başarısız",
   "Error.StreamError": "{0} akış sırasında hata bildirdi: {1}",
   "Error.GeminiBlocked": "Gemini istemi engelledi (güvenlik filtresi): {0}",
-  "Error.OllamaPull": " — Modeli indirmek için terminalde: ollama pull <model-adı>",
-
+  "Error.OllamaPull": " — Paneldeki \"Modeli indir\" düğmesiyle tek tıkla indirebilirsiniz.",
   "Run.Refused": "Model yanıt vermeyi reddetti (filtre: {0}).",
   "Run.LengthEmpty": "Model token sınırına yanıt yazamadan ulaştı (düşünme için harcamış olabilir). Maksimum token değerini artırın.",
   "Run.Empty": "Model boş yanıt döndürdü.",
   "Run.Cancelled": "Kullanıcı tarafından durduruldu.",
   "Run.Timeout": "Zaman aşımı: {0:0} saniye içinde yanıt tamamlanmadı.",
-  "Run.Unexpected": "Beklenmeyen hata: {0}"
+  "Run.Unexpected": "Beklenmeyen hata: {0}",
+  "Ollama.Status.NotInstalled": "Ollama bu bilgisayarda kurulu değil.",
+  "Ollama.Status.NotRunning": "Ollama kurulu ama çalışmıyor.",
+  "Ollama.Status.ModelMissing": "\"{0}\" modeli henüz indirilmemiş.",
+  "Ollama.Status.Remote": "Uzak Ollama sunucusuna bağlanılamadı. Uzak bir sunucu bu bilgisayardan kurulamaz veya başlatılamaz; adresi kontrol edin.",
+  "Ollama.Action.Install": "Ollama'yı kur",
+  "Ollama.Action.Start": "Başlat",
+  "Ollama.Action.Pull": "Modeli indir",
+  "Ollama.UseButton": "Yukarıdaki \"{0}\" düğmesiyle tek tıkla hazırlayabilirsiniz.",
+  "Ollama.Confirm.Install": "Ollama (ücretsiz ve açık kaynak) bu bilgisayara kurulacak, ardından \"{0}\" modeli indirilecek.\n\n• İndirilecek: Ollama yaklaşık 1 GB + model {1}\n• Gereken disk alanı: en az 5 GB\n• Önerilen bellek: 8 GB RAM (daha azında yavaş çalışabilir)\n• Kaynak: Windows Paket Yöneticisi (winget) veya ollama.com\n• Yönetici izni gerekmez; Ollama kullanıcı klasörünüze kurulur\n\nİnternet hızınıza göre birkaç dakika sürebilir. Devam edilsin mi?",
+  "Ollama.Confirm.Pull": "\"{0}\" modeli Ollama'ya indirilecek ({1}).\n\nİnternet hızınıza göre birkaç dakika sürebilir. Devam edilsin mi?",
+  "Ollama.Confirm.ModelSize": "yaklaşık {0} GB",
+  "Ollama.Confirm.ModelSizeUnknown": "boyutu modele göre değişir, genellikle 1–10 GB",
+  "Ollama.Step.Winget": "Ollama kuruluyor (Windows Paket Yöneticisi)… Bu birkaç dakika sürebilir.",
+  "Ollama.Step.Download": "Ollama kurulum dosyası indiriliyor… {0} / {1}",
+  "Ollama.Step.Verify": "Kurulum dosyasının dijital imzası doğrulanıyor…",
+  "Ollama.Step.Install": "Ollama kuruluyor…",
+  "Ollama.Step.Start": "Ollama başlatılıyor…",
+  "Ollama.Step.PullPrepare": "Model indirmeye hazırlanıyor…",
+  "Ollama.Step.Pull": "Model indiriliyor… {0} / {1}",
+  "Ollama.Step.PullVerify": "İndirilen model doğrulanıyor…",
+  "Ollama.Step.PullDone": "Model indirildi.",
+  "Ollama.Done.Ready": "Ollama hazır, \"{0}\" modeli kullanılabilir.",
+  "Ollama.Done.Started": "Ollama başlatıldı.",
+  "Ollama.Cancelled": "Ollama kurulumu/indirmesi iptal edildi.",
+  "Ollama.Busy": "Başka bir Ollama kurulumu veya model indirmesi sürüyor. Bitince tekrar deneyin.",
+  "Ollama.Failed": "İşlem tamamlanamadı:\n{0}\n\nOllama'yı elle de kurabilirsiniz: {1}",
+  "Ollama.NotInstalled": "Ollama kurulu değil.",
+  "Ollama.StartFailed": "Ollama başlatıldı ama 30 saniye içinde yanıt vermedi. Bilgisayarı yeniden başlatıp tekrar deneyin.",
+  "Ollama.InstallFailed": "Kurulum tamamlanamadı (çıkış kodu {0}).",
+  "Ollama.DownloadFailed": "Kurulum dosyası indirilemedi (HTTP {0}).",
+  "Ollama.BadSignature": "İndirilen kurulum dosyasının dijital imzası doğrulanamadı (imzalayan: {0}). Güvenlik için çalıştırılmadı.",
+  "Ollama.PullFailed": "\"{0}\" modeli indirilemedi: {1}",
+  "Ollama.PullIncomplete": "indirme tamamlanmadan bağlantı kesildi",
+  "Ollama.AskModel": "Hazırlanacak Ollama modeli (ör. llama3.2, qwen3, gemma3):",
+  "Settings.OllamaSetup": "Ollama'yı kur / model indir…",
+  "Settings.OllamaSetupTip": "Ollama kurulu değilse kurar, kapalıysa başlatır ve seçtiğiniz modeli indirir. Terminal gerekmez."
 }

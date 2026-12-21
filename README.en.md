@@ -150,7 +150,7 @@ model list from its API. You can also type any model name by hand.
 - **First token:** time from sending until the first word arrives (perceived speed).
 - **Total:** time until the answer is complete.
 - **Tokens (in → out):** token counts reported by the provider. A leading `≈` means the provider did not report them and they were estimated from the text length.
-- **Speed:** output tokens per second (measured after the first token).
+- **Speed:** output tokens per second, measured from the model's first output (for reasoning models, from when thinking starts).
 - **Cost:** calculated from the prices you enter under Settings → Prices. Local models are always "Free".
 
 **Language-dependent formats:** in English, decimals use a dot (`0.7`, `1.50 s`), dates are `2026-12-17 18:50`

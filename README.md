@@ -154,7 +154,7 @@ model listesini API'den çeker. Model kutusuna istediğiniz model adını elle d
 - **İlk token:** İsteği gönderdikten sonra ilk kelimenin gelme süresi (algılanan hız).
 - **Toplam:** Yanıtın tamamlanma süresi.
 - **Token (girdi → çıktı):** Sağlayıcının bildirdiği token sayıları. Başında `≈` varsa sağlayıcı bildirmemiştir, metin uzunluğundan tahmin edilmiştir.
-- **Hız:** Saniyede üretilen çıktı token'ı (ilk token sonrasındaki süre baz alınır).
+- **Hız:** Saniyede üretilen çıktı token'ı. Modelin ilk çıktısından (düşünen modellerde düşünmenin başladığı andan) itibaren ölçülür.
 - **Maliyet:** Ayarlar → Fiyatlar tablosuna girdiğiniz fiyatlara göre hesaplanır. Yerel modeller her zaman "Ücretsiz"dir.
 
 Tüm ayrıntılar: [Kullanım Kılavuzu](docs/KULLANIM.md)

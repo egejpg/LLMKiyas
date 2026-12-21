@@ -49,6 +49,7 @@ public static class StreamRunner
         TokenUsage? usage = null;
         string? finishReason = null;
         long? ttft = null;
+        long? firstOutput = null;
         var sw = Stopwatch.StartNew();
 
         RunStatus status;
@@ -59,12 +60,14 @@ public static class StreamRunner
             {
                 if (!string.IsNullOrEmpty(chunk.Reasoning))
                 {
+                    firstOutput ??= sw.ElapsedMilliseconds;
                     reasoning.Append(chunk.Reasoning);
                     onReasoning?.Invoke(chunk.Reasoning);
                 }
                 if (!string.IsNullOrEmpty(chunk.Text))
                 {
                     ttft ??= sw.ElapsedMilliseconds;
+                    firstOutput ??= ttft;
                     text.Append(chunk.Text);
                     onText?.Invoke(chunk.Text);
                 }
@@ -116,7 +119,7 @@ public static class StreamRunner
             Error = error,
             FinishReason = finishReason,
             Metrics = ResponseMetrics.Calculate(ttft, sw.ElapsedMilliseconds, usage?.InputTokens, usage?.OutputTokens,
-                request.Prompt, request.SystemPrompt, output, price),
+                request.Prompt, request.SystemPrompt, output, price, firstOutput),
         };
     }
 

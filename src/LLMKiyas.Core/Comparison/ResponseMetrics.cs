@@ -20,10 +20,15 @@ public sealed record ResponseMetrics
     public static int EstimateTokens(string? text) =>
         string.IsNullOrEmpty(text) ? 0 : Math.Max(1, (int)Math.Ceiling(text.Length / 4.0));
 
+    /// <summary>Hız ölçümü için gereken en kısa üretim süresi; daha kısa aralıklar (toplu gelen parçalar) güvenilmez.</summary>
+    internal const long MinGenerationWindowMs = 200;
+
     /// <summary>Ham ölçümlerden metrikleri hesaplar.</summary>
+    /// <param name="ttftMs">İlk görünür yanıt metninin geldiği an.</param>
+    /// <param name="firstOutputMs">Modelin ilk çıktısının (düşünme metni dahil) geldiği an; hız bu andan itibaren ölçülür.</param>
     public static ResponseMetrics Calculate(
         long? ttftMs, long totalMs, int? inputTokens, int? outputTokens,
-        string prompt, string? systemPrompt, string output, ModelPrice? price)
+        string prompt, string? systemPrompt, string output, ModelPrice? price, long? firstOutputMs = null)
     {
         var estimated = false;
         if (outputTokens is null && output.Length > 0)
@@ -41,8 +46,12 @@ public sealed record ResponseMetrics
         double? tps = null;
         if (outputTokens is > 0)
         {
-            // Üretim hızı: ilk token geldikten sonraki süre baz alınır (bekleme süresi hariç).
-            var genMs = ttftMs is { } t && totalMs - t > 50 ? totalMs - t : totalMs;
+            // Üretim hızı: modelin ilk çıktısından (düşünme dahil) sonraki süre baz alınır, bekleme süresi hariç.
+            // Çıktı token sayısı düşünme token'larını da içerdiği için ölçüm düşünmenin başladığı andan yapılmalıdır;
+            // aksi hâlde yüzlerce düşünme token'ı birkaç milisaniyeye bölünüp anlamsız hızlar çıkar.
+            // Ölçüm aralığı çok kısaysa (parçalar topluca geldiyse) toplam süre kullanılır.
+            var start = firstOutputMs ?? ttftMs;
+            var genMs = start is { } t && totalMs - t >= MinGenerationWindowMs ? totalMs - t : totalMs;
             if (genMs > 0) tps = outputTokens.Value / (genMs / 1000.0);
         }
 

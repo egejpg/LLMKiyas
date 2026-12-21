@@ -106,7 +106,7 @@ Her panelin altında beş ölçüm vardır:
 | **İlk token** | Gönderimden ilk görünür kelimenin gelişine kadar geçen süre | Kullanıcının "cevap gelmeye başladı" dediği an; sohbet uygulamaları için en önemli hız ölçüsü |
 | **Toplam** | Gönderimden yanıtın bitişine kadar geçen süre | Uzun yanıtlarda üretim hızıyla birlikte değerlendirin |
 | **Token (girdi → çıktı)** | Prompt'un ve yanıtın token sayısı | Maliyetin temelidir. `≈` işareti tahmini değer demektir |
-| **Hız** | Saniyede üretilen çıktı token'ı (ilk token sonrası süreye göre) | Donanım/servis hızını gösterir; yerel modellerde bilgisayarınıza bağlıdır |
+| **Hız** | Saniyede üretilen çıktı token'ı (modelin ilk çıktısından itibaren; düşünen modellerde düşünme süresi dahil, çünkü çıktı token'ları düşünmeyi de içerir) | Donanım/servis hızını gösterir; yerel modellerde bilgisayarınıza bağlıdır |
 | **Maliyet** | Fiyat tablosuna göre tahmini USD | "Fiyat yok" = Ayarlar → Fiyatlar'a bu model için fiyat girilmemiş |
 
 Düşünen modellerin "düşünme" token'ları da çıktı token'ı olarak sayılır (sağlayıcılar böyle ücretlendirir).

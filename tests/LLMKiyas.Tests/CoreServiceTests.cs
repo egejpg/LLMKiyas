@@ -67,6 +67,46 @@ public class CoreServiceTests : IDisposable
         Assert.Equal(10 * 1m / 1_000_000m + 400 * 2m / 1_000_000m, outcome.Metrics.CostUsd);
     }
 
+    /// <summary>
+    /// Düşünen modeller (ör. Groq gpt-oss) çıktı token'larının çoğunu düşünmeye harcar; görünür yanıt en sonda,
+    /// birkaç milisaniyede gelir. Hız, görünür yanıtın başladığı andan ölçülürse 854 token / 0,07 sn ≈ 12.000 tok/sn
+    /// gibi anlamsız bir değer çıkıyordu. Hız düşünmenin başladığı andan ölçülmeli.
+    /// </summary>
+    [Fact]
+    public void Metrics_SpeedIncludesReasoningTime()
+    {
+        // Gerçek Groq ölçümü: düşünme 300 ms'de başladı, görünür yanıt 1420 ms'de, akış 1490 ms'de bitti.
+        var m = ResponseMetrics.Calculate(1420, 1490, 111, 854, "p", null, "yanıt", null, firstOutputMs: 300);
+        Assert.Equal(1420, m.TimeToFirstTokenMs);
+        Assert.InRange(m.TokensPerSecond!.Value, 700, 730); // 854 / 1,19 sn
+
+        // Tüm çıktı aynı anda geldiyse (ölçüm aralığı çok kısa) toplam süre baz alınır.
+        var burst = ResponseMetrics.Calculate(780, 780, 134, 246, "p", null, "yanıt", null, firstOutputMs: 760);
+        Assert.InRange(burst.TokensPerSecond!.Value, 315, 316); // 246 / 0,78 sn
+
+        // Düşünmeyen model: davranış eskisiyle aynı (ilk token sonrası süre).
+        var plain = ResponseMetrics.Calculate(500, 2500, 10, 100, "p", null, "yanıt", null);
+        Assert.Equal(50, plain.TokensPerSecond!.Value, 3);
+    }
+
+    [Fact]
+    public async Task Runner_MeasuresSpeedFromFirstReasoningChunk()
+    {
+        // Uzun düşünme (~400 ms), ardından ~80 ms'de gelen kısa yanıt. Eski hesap 500 / 0,08 sn ≈ 6000 tok/sn verirdi.
+        var chunks = new List<StreamChunk>();
+        for (var i = 0; i < 10; i++) chunks.Add(StreamChunk.FromReasoning("düşün "));
+        chunks.Add(StreamChunk.FromText("Cevap"));
+        chunks.Add(StreamChunk.FromText(" tamam"));
+        chunks.Add(new StreamChunk { Usage = new TokenUsage(10, 500), FinishReason = "stop" });
+
+        var outcome = await StreamRunner.RunAsync(new ScriptedProvider(chunks, delayMs: 40), Req, TimeSpan.FromSeconds(10), null,
+            null, null, CancellationToken.None);
+
+        Assert.Equal(RunStatus.Completed, outcome.Status);
+        // Düşünme ~400 ms sürdü; hız 500 token / ~0,4+ sn ≈ en fazla birkaç bin olmalı, on binler değil.
+        Assert.InRange(outcome.Metrics.TokensPerSecond!.Value, 100, 1500);
+    }
+
     [Fact]
     public async Task Runner_EstimatesTokensWhenProviderDoesNotReport()
     {

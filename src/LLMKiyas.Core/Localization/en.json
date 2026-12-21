@@ -204,6 +204,8 @@
   "Settings.FontSize": "Response font size",
   "Settings.Timeout": "Default timeout (seconds, 10–1800)",
   "Settings.AutoSave": "Automatically save every comparison to history",
+  "Settings.RenderMarkdown": "Format responses (Markdown: bold, headings, lists, code, tables)",
+  "Settings.RenderMarkdownHint": "When off, responses are shown exactly as the model wrote them, as plain text with ** and # marks.",
   "Settings.DataFolder": "Data folder (settings, encrypted keys, history, templates)",
   "Settings.OpenFolder": "Open folder",
   "Settings.InvalidUrlShort": "Invalid address (must start with http:// or https://).",

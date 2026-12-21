@@ -53,6 +53,7 @@ Everything you need to get started is on this page.
 | 🔌 | **8 providers, one UI** | Google Gemini, Groq, Ollama (local), OpenRouter, OpenAI, DeepSeek, Anthropic Claude, LM Studio (local). |
 | 📊 | **Performance metrics** | Time to first token, total time, input/output tokens, generation speed (tokens/s) and estimated cost. |
 | 🏅 | **Automatic badges** | "Fastest", "First reply" and "Cheapest" are marked after every comparison. |
+| ✍️ | **Formatted answers** | Markdown in answers is rendered: **bold**, *italic*, headings, lists, code blocks, tables, quotes and links. It formats live while streaming and can be turned off in Settings. |
 | 🧠 | **Reasoning** | The thinking text of reasoning models is shown in a separate, collapsible section. |
 | 🎛️ | **Parameters** | System prompt, temperature, max tokens and timeout. |
 | 🔐 | **Secure key storage** | API keys are encrypted with Windows DPAPI and never written to the code or project folder. One-click "Test". |
@@ -161,6 +162,10 @@ so the CSV opens correctly in Excel set to the same language.
 
 ## Screenshots
 
+**Formatted (Markdown) answers**: headings, lists, quotes, tables, code blocks and links:
+
+![Markdown answers](docs/images/markdown.png)
+
 | History | Settings — API keys |
 |---|---|
 | ![History](docs/images/en-history.png) | ![Settings](docs/images/en-settings-keys.png) |
@@ -184,6 +189,7 @@ LLMKiyas/
 │  │  ├─ History/                   # SQLite history repository
 │  │  ├─ Export/                    # Markdown / HTML / CSV export
 │  │  ├─ Templates/                 # Built-in (TR + EN) and user prompt templates
+│  │  ├─ Formatting/                # Markdown parsing (Markdig) and safe HTML
 │  │  ├─ Localization/              # Loc class + tr.json / en.json string tables
 │  │  └─ Storage/                   # Settings model, JSON file store, data folder
 │  └─ LLMKiyas/                     # WPF app (MVVM)
@@ -208,7 +214,7 @@ that every table has the same keys and placeholders and that every key used in c
 dotnet test
 ```
 
-37 unit tests run **without any API key or internet connection**. They use a fake HTTP handler that reproduces the
+54 unit tests run **without any API key or internet connection**. They use a fake HTTP handler that reproduces the
 providers' real streaming formats (SSE / NDJSON) and check:
 
 - Streaming parsing and token usage for all four API families
@@ -216,6 +222,7 @@ providers' real streaming formats (SSE / NDJSON) and check:
 - Automatic retry for models that don't support `temperature`
 - Timeouts, user cancellation (partial answer kept) and empty answers
 - SQLite history, including case-insensitive search that works for Turkish and English
+- Markdown formatting: HTML conversion, neutralizing raw HTML and `javascript:` links, unfinished streaming text
 - Markdown/HTML/CSV export in both languages (quote escaping, Excel formula injection protection, UTF-8 BOM)
 - String tables: same keys and placeholders in both languages, every key used in the source exists
 - Recovery from a corrupt settings file and clamping of setting values
@@ -253,7 +260,7 @@ GitHub Actions builds the project, runs the tests and produces the single-file e
 
 ## Known limitations
 
-- Answers are shown as **plain text**; Markdown symbols used by models (`**bold**`, `#` headings) appear as typed.
+- Math formulas (LaTeX, e.g. `$x^2$`) are not rendered and appear as text. Code blocks have no syntax highlighting.
 - Cost is only an **estimate** based on the prices you enter in Settings → Prices (prices change often, so none are built in).
 - If a provider doesn't report token counts (e.g. some local servers), the numbers are approximate and marked `≈` (4 characters ≈ 1 token).
 - One-turn comparisons only; no chat history.

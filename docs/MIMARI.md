@@ -64,6 +64,7 @@ flowchart LR
 | `Export/` | `ComparisonExporter`, `ExportFormat` | Markdown, HTML, CSV üretimi ve dile göre sayı/süre biçimlendirme. |
 | `Templates/` | `TemplateStore`, `PromptTemplate` | Türkçe ve İngilizce hazır şablonlar + `templates.json`. |
 | `Localization/` | `Loc`, `AppLanguage`, `tr.json`, `en.json` | Çeviri tabloları (gömülü kaynak), etkin dil ve kültür. |
+| `Formatting/` | `MarkdownSupport` | Markdig ardışık düzeni, güvenli ayrıştırma (ham HTML kapalı, yalnızca http/https/mailto bağlantıları, resimler yüklenmez) ve HTML üretimi. |
 | `Storage/` | `AppSettings`, `JsonFileStore`, `AppPaths` | Ayar modeli, güvenli JSON okuma/yazma, veri klasörü. |
 
 ### WPF uygulaması
@@ -71,6 +72,7 @@ flowchart LR
 | Klasör | İçerik |
 |---|---|
 | `Views/` | `MainWindow`, `SettingsWindow`, `HistoryWindow`, `InputDialog` (XAML + ince code-behind) |
+| `Controls/` | `MarkdownView`: Markdig sözdizim ağacını WPF `FlowDocument`'e (Paragraph, List, Table, Hyperlink…) çeviren salt okunur `RichTextBox`. Akış sırasında en fazla 120 ms'de bir yeniden çizer; renkler tema kaynaklarına bağlıdır. |
 | `ViewModels/` | `MainViewModel` (karşılaştırma yönetimi), `PanelViewModel` (tek panel, akış tamponu), `SettingsViewModel`, `HistoryViewModel` |
 | `Services/` | `AppServices` (servis kabı), `SecretStore` (DPAPI), `ThemeService`, `Dialogs`, `Logger` |
 | `Helpers/` | Değer dönüştürücüler, `AutoScrollBehavior`, `PasswordBoxHelper`, `LocalizationSource` + `{h:Tr}` işaretleme uzantısı |
@@ -335,6 +337,7 @@ Sağlayıcı otomatik olarak panel listesine, Ayarlar'daki anahtar ve adres sekm
 | **WPF + Fluent teması** | Görsel programlama dersi için olgun, XAML tabanlı, veri bağlama (data binding) güçlü bir masaüstü çatısı. |
 | **CommunityToolkit.Mvvm** | Microsoft'un resmi MVVM araç seti; kaynak üreteçleriyle az kod. |
 | **Microsoft.Data.Sqlite** | Sunucusuz, tek dosyalık veritabanı; ek kurulum gerektirmez. |
+| **Markdig** | Hızlı ve CommonMark uyumlu Markdown ayrıştırıcı; tablolar, görev listeleri ve üstü çizili metin eklentileriyle. |
 | **System.Security.Cryptography.ProtectedData** | Windows DPAPI ile anahtar şifreleme. |
 | **xUnit** | Birim testleri. |
 | **GitHub Actions** | Her push'ta derleme, test ve exe üretimi. |

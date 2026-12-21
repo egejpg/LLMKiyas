@@ -204,6 +204,8 @@
   "Settings.FontSize": "Yanıt yazı boyutu",
   "Settings.Timeout": "Varsayılan zaman aşımı (saniye, 10–1800)",
   "Settings.AutoSave": "Her karşılaştırmayı geçmişe otomatik kaydet",
+  "Settings.RenderMarkdown": "Yanıtları biçimlendir (Markdown: kalın, başlık, liste, kod, tablo)",
+  "Settings.RenderMarkdownHint": "Kapalıyken yanıtlar modelin yazdığı gibi, ** ve # işaretleriyle düz metin olarak gösterilir.",
   "Settings.DataFolder": "Veri klasörü (ayarlar, şifreli anahtarlar, geçmiş, şablonlar)",
   "Settings.OpenFolder": "Klasörü aç",
   "Settings.InvalidUrlShort": "Adres geçersiz (http:// veya https:// ile başlamalı).",

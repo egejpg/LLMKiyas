@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:LLMKiyas.Controls">
 
     <!-- Windows 11'de "Segoe Fluent Icons", Windows 10'da "Segoe MDL2 Assets" kullanılır. -->
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -89,5 +90,16 @@
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="FontFamily" Value="Segoe UI" />
+    </Style>
+
+    <!-- Markdown olarak biçimlendirilmiş yanıt alanı: ResponseBox ile aynı görünüm -->
+    <Style TargetType="c:MarkdownView" BasedOn="{StaticResource {x:Type RichTextBox}}">
+        <Setter Property="Background" Value="{DynamicResource ResponseBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
     </Style>
 </ResourceDictionary>

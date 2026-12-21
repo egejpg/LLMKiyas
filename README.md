@@ -55,6 +55,7 @@ Ayrıntılı belgeler:
 | 🔌 | **8 sağlayıcı, tek arayüz** | Google Gemini, Groq, Ollama (yerel), OpenRouter, OpenAI, DeepSeek, Anthropic Claude, LM Studio (yerel). |
 | 📊 | **Performans ölçümleri** | İlk token süresi, toplam süre, girdi/çıktı token sayısı, üretim hızı (token/sn) ve tahmini maliyet. |
 | 🏅 | **Otomatik rozetler** | "En hızlı", "İlk yanıt" ve "En ucuz" modeller her karşılaştırmadan sonra işaretlenir. |
+| ✍️ | **Biçimli yanıtlar** | Yanıtlardaki Markdown gerçek biçimiyle gösterilir: **kalın**, *italik*, başlıklar, listeler, kod blokları, tablolar, alıntılar, bağlantılar. Akış sırasında da canlı biçimlenir; Ayarlar'dan kapatılabilir. |
 | 🧠 | **Düşünme süreci** | Akıl yürüten (reasoning) modellerin düşünme metni ayrı bir bölümde gösterilir. |
 | 🎛️ | **Parametreler** | Sistem promptu, sıcaklık (temperature), maksimum token ve zaman aşımı. |
 | 🔐 | **Güvenli anahtar saklama** | API anahtarları Windows DPAPI ile şifrelenir; koda veya proje klasörüne asla yazılmaz. Tek tıkla "Test et". |
@@ -163,6 +164,10 @@ Tüm ayrıntılar: [Kullanım Kılavuzu](docs/KULLANIM.md)
 
 ## Ekran görüntüleri
 
+**Biçimli (Markdown) yanıtlar** — başlık, liste, alıntı, tablo, kod bloğu ve bağlantılar:
+
+![Markdown yanıtlar](docs/images/markdown.png)
+
 | Açık tema | Dar pencerede alt alta düzen |
 |---|---|
 | ![Açık tema](docs/images/ana-ekran-acik.png) | ![Dar pencere](docs/images/dar-pencere.png) |
@@ -194,6 +199,7 @@ LLMKiyas/
 │  │  ├─ History/                   # SQLite geçmiş deposu
 │  │  ├─ Export/                    # Markdown / HTML / CSV dışa aktarma
 │  │  ├─ Templates/                 # Hazır (TR + EN) ve kullanıcı prompt şablonları
+│  │  ├─ Formatting/                # Markdown ayrıştırma (Markdig) ve güvenli HTML
 │  │  ├─ Localization/              # Loc sınıfı + tr.json / en.json çeviri tabloları
 │  │  └─ Storage/                   # Ayarlar modeli, JSON dosya deposu, veri klasörü
 │  └─ LLMKiyas/                     # WPF uygulaması (MVVM)
@@ -216,7 +222,7 @@ Katmanlar, akış (streaming) mantığı ve yeni bir sağlayıcının nasıl ekl
 dotnet test
 ```
 
-37 birim testi, **hiçbir API anahtarı veya internet bağlantısı gerektirmeden** çalışır. Testler, sağlayıcıların gerçek
+54 birim testi, **hiçbir API anahtarı veya internet bağlantısı gerektirmeden** çalışır. Testler, sağlayıcıların gerçek
 akış (SSE / NDJSON) biçimlerini taklit eden sahte bir HTTP işleyicisi kullanır ve şunları doğrular:
 
 - Dört API ailesinin akış ayrıştırması ve token kullanım bilgisinin okunması
@@ -225,6 +231,7 @@ akış (SSE / NDJSON) biçimlerini taklit eden sahte bir HTTP işleyicisi kullan
 - `temperature` desteklemeyen modeller için otomatik yeniden deneme
 - Zaman aşımı, kullanıcı iptali (kısmi yanıtın korunması) ve boş yanıt durumları
 - SQLite geçmişi (Türkçe büyük/küçük harf duyarsız arama dahil)
+- Markdown biçimlendirme: HTML'e çevirme, ham HTML/`javascript:` bağlantılarının etkisizleştirilmesi, yarım kalmış akış metni
 - Markdown/HTML/CSV dışa aktarma, iki dilde de (CSV'de tırnak kaçışı, Excel formül enjeksiyonu koruması, UTF-8 BOM)
 - Bozuk ayar dosyasından kurtulma ve ayar değerlerinin sınırlandırılması
 
@@ -263,8 +270,7 @@ Daha fazlası: [Kurulum Rehberi → Sorun giderme](docs/KURULUM.md#8-sorun-gider
 
 ## Bilinen sınırlamalar
 
-- Yanıtlar **düz metin** olarak gösterilir; modellerin kullandığı Markdown işaretleri (`**kalın**`, `#` başlık) olduğu gibi görünür.
-  HTML dışa aktarmada da metin olduğu gibi korunur.
+- Yanıtlardaki matematik formülleri (LaTeX, ör. `$x^2$`) biçimlendirilmez, metin olarak görünür. Kod bloklarında sözdizimi renklendirmesi yoktur.
 - Maliyet yalnızca **tahmindir** ve Ayarlar → Fiyatlar'a girdiğiniz değerlere dayanır (fiyatlar sık değiştiği için uygulama hazır fiyat içermez).
 - Sağlayıcı token sayısı bildirmezse (ör. bazı yerel sunucular) sayılar `≈` ile işaretlenmiş yaklaşık değerlerdir (4 karakter ≈ 1 token).
 - Uygulama tek turluk (tek mesajlık) karşılaştırma yapar; sohbet geçmişi tutmaz.

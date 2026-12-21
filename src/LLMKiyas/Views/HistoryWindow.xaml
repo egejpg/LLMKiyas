@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:LLMKiyas.ViewModels"
+        xmlns:c="clr-namespace:LLMKiyas.Controls"
         xmlns:h="clr-namespace:LLMKiyas.Helpers"
         xmlns:cmp="clr-namespace:LLMKiyas.Core.Comparison;assembly=LLMKiyas.Core"
         xmlns:hist="clr-namespace:LLMKiyas.Core.History;assembly=LLMKiyas.Core"
@@ -166,7 +167,8 @@
                                 </TextBlock>
                                 <TextBlock Grid.Row="1" Text="{Binding Model}" Style="{StaticResource MutedText}" Margin="0,2,0,8"
                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding Model}" />
-                                <TextBox Grid.Row="2" Style="{StaticResource ResponseBox}" Text="{Binding Response, Mode=OneWay}" FontSize="13" />
+                                <c:MarkdownView Grid.Row="2" Markdown="{Binding Response, Mode=OneWay}" FontSize="13"
+                                                RenderMarkdown="{Binding DataContext.RenderMarkdown, RelativeSource={RelativeSource AncestorType=Window}}" />
                                 <TextBlock Grid.Row="3" Text="{Binding Error}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"
                                            FontSize="12" Margin="0,6,0,0" Visibility="{Binding Error, Converter={StaticResource StringToVis}}" />
                                 <TextBlock Grid.Row="4" Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap"

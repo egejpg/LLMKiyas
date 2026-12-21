@@ -117,6 +117,12 @@ Düşünen modellerin "düşünme" token'ları da çıktı token'ı olarak sayı
 - 🟢 **İlk yanıt** — ilk kelimesi en erken gelen
 - 🟢 **En ucuz** — tahmini maliyeti en düşük (en az iki modelin fiyatı biliniyorsa)
 
+**Biçimli yanıtlar:** Modeller yanıtlarını çoğunlukla Markdown ile yazar (`**kalın**`, `## başlık`, `- madde`, tablolar, kod blokları).
+Uygulama bunları gerçek biçimiyle gösterir: kalın/italik/üstü çizili metin, başlıklar, numaralı ve madde işaretli listeler,
+görev listeleri (☑/☐), alıntılar, tablolar, kod blokları ve tıklanabilir bağlantılar (yalnızca `http`/`https`; tarayıcıda açılır).
+Yanıt akarken de canlı biçimlenir. Metni fareyle seçip `Ctrl + C` ile kopyalayabilirsiniz; **Kopyala** düğmesi ise yanıtı
+modelin yazdığı ham Markdown hâliyle kopyalar. Ham metni görmek isterseniz Ayarlar → Genel'den biçimlendirmeyi kapatın.
+
 **Düşünme süreci:** Gemini, DeepSeek Reasoner, GPT-OSS, Qwen3 gibi modeller düşünme metnini ayrıca gönderirse, panelde
 *Düşünme süreci* başlıklı katlanır bir bölüm belirir. Bu metin yanıta dahil edilmez.
 
@@ -166,7 +172,7 @@ Ana ekrandaki **Dışa aktar ▾** son karşılaştırmayı kaydeder. Kaydettikt
 | Biçim | İçerik | Kullanım |
 |---|---|---|
 | **Markdown (.md)** | Başlık, parametreler, prompt, ölçüm tablosu ve tüm yanıtlar | GitHub, Notion, Obsidian, rapor taslağı |
-| **HTML (.html)** | Tarayıcıda açılan, yanıtları yan yana gösteren şık sayfa; sistemin koyu/açık temasına uyar | Sunum, paylaşım, PDF'e yazdırma (tarayıcıda `Ctrl + P`) |
+| **HTML (.html)** | Tarayıcıda açılan, yanıtları yan yana ve Markdown biçimiyle (başlık, liste, tablo, kod) gösteren şık sayfa; sistemin koyu/açık temasına uyar | Sunum, paylaşım, PDF'e yazdırma (tarayıcıda `Ctrl + P`) |
 | **CSV (.csv)** | Her model sonucu bir satır; UTF-8 BOM'lu. Türkçe arayüzde `;`, İngilizce arayüzde `,` ayraçlı | Excel'de açıp grafik/istatistik |
 
 Raporların başlıkları ve sayı biçimleri arayüz diline göre üretilir. CSV dosyası, arayüz diliyle aynı dildeki Excel'de
@@ -181,7 +187,7 @@ Raporların başlıkları ve sayı biçimleri arayüz diline göre üretilir. CS
 | **API Anahtarları** | Her sağlayıcı için anahtar kutusu (gizli), **Göster**, **Test et** ve **Anahtar al ↗** (anahtar sayfasını tarayıcıda açar). |
 | **Sunucu Adresleri** | Her sağlayıcının API adresi. Ollama/LM Studio başka bir bilgisayarda veya farklı portta ise ya da bir proxy kullanıyorsanız değiştirin. **Varsayılan** düğmesi sıfırlar, **Test et** bağlantıyı dener. |
 | **Fiyatlar** | Maliyet tahmini için model fiyatları (1 milyon token başına USD; girdi ve çıktı ayrı). **+ Fiyat ekle** ile satır ekleyin, sağlayıcıyı seçin, model adını ana ekrandakiyle **birebir aynı** yazın. Ondalık ayırıcı virgüldür (0,15). |
-| **Genel** | Dil / Language, tema, panel düzeni, yanıt yazı boyutu, varsayılan zaman aşımı, geçmişe otomatik kaydetme, veri klasörü. |
+| **Genel** | Dil / Language, tema, panel düzeni, yanıt yazı boyutu, yanıtları biçimlendirme (Markdown) açık/kapalı, varsayılan zaman aşımı, geçmişe otomatik kaydetme, veri klasörü. |
 
 **Kaydet** düğmesi doğrulama yapar (geçersiz adres, boş fiyat satırı vb. varsa uyarır), **İptal** hiçbir değişikliği kaydetmez.
 

@@ -118,6 +118,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         LayoutMode = s.LayoutMode;
         ResponseFontSize = s.ResponseFontSize;
         AutoSaveHistory = s.AutoSaveHistory;
+        RenderMarkdown = s.RenderMarkdown;
         TimeoutSeconds = s.TimeoutSeconds;
     }
 
@@ -143,6 +144,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial PanelLayoutMode LayoutMode { get; set; }
     [ObservableProperty] public partial double ResponseFontSize { get; set; }
     [ObservableProperty] public partial bool AutoSaveHistory { get; set; }
+    [ObservableProperty] public partial bool RenderMarkdown { get; set; }
     [ObservableProperty] public partial int TimeoutSeconds { get; set; }
     [ObservableProperty] public partial PriceRow? SelectedPrice { get; set; }
 
@@ -196,6 +198,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         s.LayoutMode = LayoutMode;
         s.ResponseFontSize = Math.Clamp(ResponseFontSize, 10, 28);
         s.AutoSaveHistory = AutoSaveHistory;
+        s.RenderMarkdown = RenderMarkdown;
         s.TimeoutSeconds = Math.Clamp(TimeoutSeconds, 10, 1800);
 
         s.BaseUrls.Clear();

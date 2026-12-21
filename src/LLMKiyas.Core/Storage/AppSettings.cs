@@ -51,6 +51,9 @@ public sealed class AppSettings
     public string SystemPrompt { get; set; } = "";
     public bool AutoSaveHistory { get; set; } = true;
 
+    /// <summary>Yanıtlardaki Markdown (kalın, başlık, liste, kod, tablo) biçimlendirilerek gösterilsin mi?</summary>
+    public bool RenderMarkdown { get; set; } = true;
+
     public List<PanelConfig> Panels { get; set; } = DefaultPanels();
 
     /// <summary>Sağlayıcı kimliği → kullanıcı tanımlı sunucu adresi.</summary>

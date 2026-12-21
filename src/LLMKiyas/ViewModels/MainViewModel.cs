@@ -45,6 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
         TimeoutSeconds = s.TimeoutSeconds;
         SystemPrompt = s.SystemPrompt;
         ResponseFontSize = s.ResponseFontSize;
+        RenderMarkdown = s.RenderMarkdown;
         IsSystemPromptExpanded = !string.IsNullOrWhiteSpace(SystemPrompt);
         IsDarkTheme = s.Theme == AppTheme.Dark;
 
@@ -67,6 +68,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial int MaxTokens { get; set; }
     [ObservableProperty] public partial int TimeoutSeconds { get; set; }
     [ObservableProperty] public partial double ResponseFontSize { get; set; }
+    [ObservableProperty] public partial bool RenderMarkdown { get; set; }
     [ObservableProperty] public partial bool IsDarkTheme { get; set; }
 
     [ObservableProperty]
@@ -410,6 +412,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (window.ShowDialog() != true) return;
 
         ResponseFontSize = _services.Settings.ResponseFontSize;
+        RenderMarkdown = _services.Settings.RenderMarkdown;
         TimeoutSeconds = _services.Settings.TimeoutSeconds;
         IsDarkTheme = _services.Settings.Theme == AppTheme.Dark;
         UpdateLayout(_windowWidth);

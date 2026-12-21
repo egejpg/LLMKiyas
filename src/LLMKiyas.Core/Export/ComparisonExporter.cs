@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using LLMKiyas.Core.Comparison;
+using LLMKiyas.Core.Formatting;
 using LLMKiyas.Core.Localization;
 
 namespace LLMKiyas.Core.Export;
@@ -164,8 +165,20 @@ public static class ComparisonExporter
               .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
               .resp { border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:10px; padding:14px; min-width:0; }
               .resp:nth-child(2) { border-top-color:#9b59d0; } .resp:nth-child(3) { border-top-color:#1fa58c; }
-              .resp h3 { margin:0 0 2px; font-size:16px; } .resp code { color:var(--muted); font-size:13px; }
-              .resp pre { white-space:pre-wrap; word-wrap:break-word; font:14px/1.5 "Segoe UI", system-ui, sans-serif; margin:10px 0 0; }
+              .resp h3 { margin:0 0 2px; font-size:16px; } .resp code.model { color:var(--muted); font-size:13px; }
+              .md { margin-top:10px; overflow-wrap:anywhere; }
+              .md > :first-child { margin-top:0; } .md > :last-child { margin-bottom:0; }
+              .md p, .md ul, .md ol, .md blockquote, .md pre, .md table { margin:0 0 10px; }
+              .md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin:14px 0 6px; line-height:1.3; }
+              .md h1 { font-size:20px; } .md h2 { font-size:18px; } .md h3 { font-size:16px; } .md h4, .md h5, .md h6 { font-size:15px; }
+              .md ul, .md ol { padding-left:22px; } .md li { margin:2px 0; }
+              .md code { font:13px/1.45 "Cascadia Mono", Consolas, monospace; background:var(--bg); border-radius:4px; padding:1px 4px; }
+              .md pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; white-space:pre-wrap; }
+              .md pre code { background:none; padding:0; }
+              .md blockquote { border-left:3px solid var(--accent); padding-left:10px; color:var(--muted); }
+              .md table { width:auto; } .md th, .md td { border:1px solid var(--line); }
+              .md hr { border:0; border-top:1px solid var(--line); margin:12px 0; }
+              .md a { color:var(--accent); }
               .err { color:#d64545; margin-top:8px; }
             </style>
             </head>
@@ -201,9 +214,10 @@ public static class ComparisonExporter
             foreach (var r in rec.Results)
             {
                 sb.AppendLine("<div class=\"resp\">");
-                sb.AppendLine($"<h3>{r.Slot}. {E(r.ProviderName)}</h3><code>{E(r.Model)}</code>");
+                sb.AppendLine($"<h3>{r.Slot}. {E(r.ProviderName)}</h3><code class=\"model\">{E(r.Model)}</code>");
                 if (!string.IsNullOrWhiteSpace(r.Error)) sb.AppendLine($"<div class=\"err\">⚠ {E(r.Error)}</div>");
-                if (!string.IsNullOrWhiteSpace(r.Response)) sb.AppendLine($"<pre>{E(r.Response.Trim())}</pre>");
+                // Yanıt Markdown olarak biçimlendirilir; ham HTML etiketleri ve güvensiz bağlantılar etkisizleştirilir.
+                if (!string.IsNullOrWhiteSpace(r.Response)) sb.AppendLine($"<div class=\"md\">{MarkdownSupport.ToHtml(r.Response.Trim())}</div>");
                 sb.AppendLine("</div>");
             }
             sb.AppendLine("</div></section>");

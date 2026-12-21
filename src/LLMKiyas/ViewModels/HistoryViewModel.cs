@@ -20,6 +20,7 @@ public sealed partial class HistoryViewModel : ObservableObject
     {
         _services = services;
         _loadIntoMain = loadIntoMain;
+        RenderMarkdown = services.Settings.RenderMarkdown;
         _searchDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
         _searchDebounce.Tick += (_, _) =>
         {
@@ -33,6 +34,9 @@ public sealed partial class HistoryViewModel : ObservableObject
     public event EventHandler? CloseRequested;
 
     public ObservableCollection<ComparisonSummary> Items { get; } = [];
+
+    /// <summary>Yanıtlar Markdown olarak biçimlendirilsin mi (Ayarlar → Genel).</summary>
+    public bool RenderMarkdown { get; }
 
     [ObservableProperty] public partial string Query { get; set; } = "";
 

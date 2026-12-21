@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:LLMKiyas.ViewModels"
         xmlns:h="clr-namespace:LLMKiyas.Helpers"
+        xmlns:c="clr-namespace:LLMKiyas.Controls"
         xmlns:export="clr-namespace:LLMKiyas.Core.Export;assembly=LLMKiyas.Core"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
@@ -189,9 +190,9 @@
 
                     <!-- Yanıt -->
                     <Grid Grid.Row="5" MinHeight="120">
-                        <TextBox Style="{StaticResource ResponseBox}" Text="{Binding ResponseText, Mode=OneWay}"
-                                 FontSize="{Binding DataContext.ResponseFontSize, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                 h:AutoScrollBehavior.IsEnabled="True" />
+                        <c:MarkdownView Markdown="{Binding ResponseText, Mode=OneWay}" AutoScroll="True"
+                                        FontSize="{Binding DataContext.ResponseFontSize, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        RenderMarkdown="{Binding DataContext.RenderMarkdown, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                         <TextBlock Text="{h:Tr Panel.ResponsePlaceholder}" IsHitTestVisible="False" Margin="14,10"
                                    Style="{StaticResource MutedText}" VerticalAlignment="Top">
                             <TextBlock.Visibility>

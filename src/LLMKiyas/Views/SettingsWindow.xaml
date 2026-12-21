@@ -193,6 +193,9 @@
                         <TextBlock Text="{h:Tr Settings.Timeout}" Style="{StaticResource SectionLabel}" />
                         <TextBox Text="{Binding TimeoutSeconds, ValidatesOnExceptions=True}" HorizontalAlignment="Left" MinWidth="120" Margin="0,0,0,16" />
 
+                        <CheckBox Content="{h:Tr Settings.RenderMarkdown}" IsChecked="{Binding RenderMarkdown}" Margin="0,0,0,4" />
+                        <TextBlock Text="{h:Tr Settings.RenderMarkdownHint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="28,0,0,12" />
+
                         <CheckBox Content="{h:Tr Settings.AutoSave}" IsChecked="{Binding AutoSaveHistory}" Margin="0,0,0,16" />
 
                         <TextBlock Text="{h:Tr Settings.DataFolder}" Style="{StaticResource SectionLabel}" />

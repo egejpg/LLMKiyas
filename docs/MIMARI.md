@@ -64,7 +64,7 @@ flowchart LR
 | `Export/` | `ComparisonExporter`, `ExportFormat` | Markdown, HTML, CSV üretimi ve dile göre sayı/süre biçimlendirme. |
 | `Templates/` | `TemplateStore`, `PromptTemplate` | Türkçe ve İngilizce hazır şablonlar + `templates.json`. |
 | `Localization/` | `Loc`, `AppLanguage`, `tr.json`, `en.json` | Çeviri tabloları (gömülü kaynak), etkin dil ve kültür. |
-| `Local/` | `OllamaSetup`, `OllamaStatus`, `AuthenticodeVerifier` | Ollama'nın durumunu (kurulu mu, çalışıyor mu, model var mı) algılar; `winget` ile ya da imzası `WinVerifyTrust` ile doğrulanan resmî kurulum dosyasıyla kurar, `ollama serve` ile başlatır, `/api/pull` NDJSON akışından katman bazında toplanan ilerlemeyle model indirir. |
+| `Local/` | `OllamaSetup`, `OllamaStatus`, `AuthenticodeVerifier` | Ollama'nın durumunu (kurulu mu, çalışıyor mu, model var mı) algılar; resmî kurulum dosyasını ilerlemeyle indirip imzasını `WinVerifyTrust` ile doğruladıktan sonra kurar (olmazsa `winget`; o ilerleme vermediği için yedektir), takılan indirmeyi 60 sn sonra keser, `ollama serve` ile başlatır, `/api/pull` NDJSON akışından katman bazında toplanan ilerlemeyle model indirir. |
 | `Formatting/` | `MarkdownSupport` | Markdig ardışık düzeni, güvenli ayrıştırma (ham HTML kapalı, yalnızca http/https/mailto bağlantıları, resimler yüklenmez) ve HTML üretimi. |
 | `Storage/` | `AppSettings`, `JsonFileStore`, `AppPaths` | Ayar modeli, güvenli JSON okuma/yazma, veri klasörü. |
 

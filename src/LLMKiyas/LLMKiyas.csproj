@@ -9,7 +9,7 @@
     <RootNamespace>LLMKiyas</RootNamespace>
     <AssemblyName>LLMKiyas</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.3.0</Version>
+    <Version>1.3.1</Version>
     <Product>LLM Kıyas</Product>
     <Description>Bir prompt'u üç farklı LLM'e aynı anda gönderip yanıtları karşılaştıran masaüstü uygulaması.</Description>
     <Copyright>MIT Lisansı</Copyright>

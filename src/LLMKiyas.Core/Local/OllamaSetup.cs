@@ -160,19 +160,40 @@ public sealed class OllamaSetup(HttpClient http, string baseUrl, OllamaEnvironme
     {
         if (await IsRunningAsync(ct).ConfigureAwait(false)) return true;
         var exe = FindExecutable() ?? throw new LlmException(Loc.T("Ollama.NotInstalled"));
-        using (Process.Start(new ProcessStartInfo(exe, "serve")
-               {
-                   UseShellExecute = false,
-                   CreateNoWindow = true,
-                   WindowStyle = ProcessWindowStyle.Hidden,
-                   WorkingDirectory = Path.GetDirectoryName(exe)!,
-               })) { }
 
-        // İlk açılışta (özellikle kurulumdan hemen sonra) sunucunun ayağa kalkması birkaç saniye sürebilir.
-        for (var i = 0; i < 60; i++)
+        // Kurulum dosyası işi bitince Ollama'nın kendi uygulamasını açar; o zaten sunucuyu başlatıyorsa ikinci bir
+        // sunucu başlatmak yerine onu bekleriz (aynı portu ikisi birden kullanamaz).
+        if (!IsOllamaProcessRunning())
+        {
+            using (Process.Start(new ProcessStartInfo(exe, "serve")
+                   {
+                       UseShellExecute = false,
+                       CreateNoWindow = true,
+                       WindowStyle = ProcessWindowStyle.Hidden,
+                       WorkingDirectory = Path.GetDirectoryName(exe)!,
+                   })) { }
+        }
+
+        // İlk açılışta (özellikle kurulumdan hemen sonra) Ollama ekran kartını tanır; bu, gerçek denemede ~30 sn sürdü.
+        for (var i = 0; i < StartWaitSeconds * 2; i++)
         {
             await Task.Delay(500, ct).ConfigureAwait(false);
             if (await IsRunningAsync(ct).ConfigureAwait(false)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Sunucunun yanıt vermesi için en fazla beklenen süre.</summary>
+    public const int StartWaitSeconds = 120;
+
+    private static bool IsOllamaProcessRunning()
+    {
+        foreach (var name in new[] { "ollama", "ollama app" })
+        {
+            var processes = Process.GetProcessesByName(name);
+            var any = processes.Length > 0;
+            foreach (var p in processes) p.Dispose();
+            if (any) return true;
         }
         return false;
     }
@@ -186,24 +207,43 @@ public sealed class OllamaSetup(HttpClient http, string baseUrl, OllamaEnvironme
     /// <summary>Inno Setup kurulum dosyası için sessiz kurulum argümanları.</summary>
     public const string InstallerArguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-";
 
-    /// <summary>Ollama'yı kurar. Önce winget, olmazsa ollama.com'daki imzalı kurulum dosyası.</summary>
+    /// <summary>
+    /// Ollama'yı kurar. Önce ollama.com'daki resmî kurulum dosyası indirilir (ilerleme çubuğuyla), dijital imzası
+    /// doğrulanır ve sessizce kurulur; bu yol başarısız olursa winget denenir.
+    /// </summary>
+    /// <remarks>
+    /// winget de güvenlidir (kendi bildirimindeki SHA-256 ile doğrular) ama indirme ilerlemesini dışarı vermez:
+    /// gerçek denemede 2 GB'lık kurulum dosyası 13 dakika boyunca hiçbir ilerleme göstermeden indi. Bu yüzden yedek.
+    /// </remarks>
     [SupportedOSPlatform("windows")]
     public async Task InstallAsync(IProgress<OllamaProgress>? progress, CancellationToken ct = default)
     {
         if (FindExecutable() is not null) return;
-
-        progress?.Report(new OllamaProgress(Loc.T("Ollama.Step.Winget")));
         try
         {
-            var exit = await RunHiddenAsync("winget", WingetArguments, ct).ConfigureAwait(false);
-            if (FindExecutable() is not null) return;
-            Debug.WriteLine($"winget çıkış kodu: {exit}");
+            await InstallFromOfficialInstallerAsync(progress, ct).ConfigureAwait(false);
+            return;
         }
-        catch (Win32Exception)
+        catch (Exception ex) when (ex is LlmException or HttpRequestException or IOException or TimeoutException
+                                         or OperationCanceledException // bağlantı zaman aşımı
+                                   && !ct.IsCancellationRequested)
         {
-            // winget yok (eski Windows 10 veya kaldırılmış): resmî kurulum dosyasına geç.
+            progress?.Report(new OllamaProgress(Loc.T("Ollama.Step.Winget")));
+            try
+            {
+                await RunHiddenAsync("winget", WingetArguments, ct).ConfigureAwait(false);
+            }
+            catch (Win32Exception)
+            {
+                // winget yok (eski Windows 10 veya kaldırılmış).
+            }
+            if (FindExecutable() is null) throw;
         }
+    }
 
+    [SupportedOSPlatform("windows")]
+    private async Task InstallFromOfficialInstallerAsync(IProgress<OllamaProgress>? progress, CancellationToken ct)
+    {
         var file = Path.Combine(Path.GetTempPath(), $"OllamaSetup-{Guid.NewGuid():N}.exe");
         try
         {
@@ -224,7 +264,10 @@ public sealed class OllamaSetup(HttpClient http, string baseUrl, OllamaEnvironme
         }
     }
 
-    private async Task DownloadAsync(string url, string target, IProgress<OllamaProgress>? progress, CancellationToken ct)
+    /// <summary>İndirme sırasında hiç veri gelmeden beklenebilecek en uzun süre.</summary>
+    public static TimeSpan DownloadStallTimeout { get; set; } = TimeSpan.FromSeconds(60);
+
+    internal async Task DownloadAsync(string url, string target, IProgress<OllamaProgress>? progress, CancellationToken ct)
     {
         using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
@@ -236,8 +279,20 @@ public sealed class OllamaSetup(HttpClient http, string baseUrl, OllamaEnvironme
         long done = 0;
         var lastReport = 0L;
         int read;
-        while ((read = await source.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+        // Bağlantı takılırsa (60 sn boyunca hiç veri gelmezse) sonsuza kadar beklemek yerine hata verilir.
+        using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        while (true)
         {
+            stall.CancelAfter(DownloadStallTimeout);
+            try
+            {
+                read = await source.ReadAsync(buffer, stall.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new TimeoutException(Loc.T("Ollama.DownloadStalled"));
+            }
+            if (read == 0) break;
             await dest.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
             done += read;
             if (done - lastReport > 2_000_000 || done == total)
@@ -277,6 +332,30 @@ public sealed class OllamaSetup(HttpClient http, string baseUrl, OllamaEnvironme
     }
 
     // ---------------- Model indirme ----------------
+
+    /// <summary>
+    /// Modeli belleğe yükler (Ollama API'sinde boş prompt'lu /api/generate isteği). En iyi çabayla yapılır:
+    /// süre dolar veya hata olursa false döner; kullanıcı iptal ederse OperationCanceledException fırlatır.
+    /// </summary>
+    public async Task<bool> LoadModelAsync(string model, TimeSpan timeout, CancellationToken ct = default)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(timeout);
+        try
+        {
+            using var response = await http.PostAsync($"{BaseUrl}/api/generate",
+                JsonContent.Create(new { model, keep_alive = "10m" }), cts.Token).ConfigureAwait(false);
+            return response.IsSuccessStatusCode;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return false;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>Modeli Ollama'nın kendi API'siyle indirir (terminalde "ollama pull" ile aynı), ilerlemeyi bildirir.</summary>
     public async Task PullModelAsync(string model, IProgress<OllamaProgress>? progress, CancellationToken ct = default)

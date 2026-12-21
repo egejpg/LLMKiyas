@@ -118,6 +118,111 @@ public sealed class OllamaSetupTests
     }
 
     [Fact]
+    public async Task Download_ReportsProgress_AndWritesFile()
+    {
+        var data = new byte[5_000_000];
+        new Random(1).NextBytes(data);
+        var (http, _) = FakeHandler.Create(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(data) });
+        var file = Path.Combine(Path.GetTempPath(), $"indirme-{Guid.NewGuid():N}.bin");
+        var reports = new List<OllamaProgress>();
+        try
+        {
+            await new OllamaSetup(http, "http://localhost:11434", Env()).DownloadAsync("https://ollama.com/x", file, new SyncProgress(reports.Add), default);
+            Assert.Equal(data, File.ReadAllBytes(file));
+            Assert.Equal(1, reports[^1].Fraction);
+            Assert.Contains("5 MB / 5 MB", reports[^1].Message); // ondalık birimler (Ollama ve indirme siteleri gibi)
+        }
+        finally { File.Delete(file); }
+    }
+
+    [Fact]
+    public async Task Download_StalledConnection_TimesOutInsteadOfHanging()
+    {
+        var old = OllamaSetup.DownloadStallTimeout;
+        OllamaSetup.DownloadStallTimeout = TimeSpan.FromMilliseconds(300);
+        var (http, _) = FakeHandler.Create(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StallingStream()) });
+        var file = Path.Combine(Path.GetTempPath(), $"takilan-{Guid.NewGuid():N}.bin");
+        try
+        {
+            var sw = Stopwatch.StartNew();
+            var ex = await Assert.ThrowsAsync<TimeoutException>(() =>
+                new OllamaSetup(http, "http://localhost:11434", Env()).DownloadAsync("https://ollama.com/x", file, null, default));
+            Assert.InRange(sw.ElapsedMilliseconds, 250, 5000);
+            Assert.Contains("60", ex.Message);
+        }
+        finally
+        {
+            OllamaSetup.DownloadStallTimeout = old;
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public async Task Download_UserCancel_IsNotReportedAsStall()
+    {
+        var (http, _) = FakeHandler.Create(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StallingStream()) });
+        var file = Path.Combine(Path.GetTempPath(), $"iptal-{Guid.NewGuid():N}.bin");
+        using var cts = new CancellationTokenSource(200);
+        try
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                new OllamaSetup(http, "http://localhost:11434", Env()).DownloadAsync("https://ollama.com/x", file, null, cts.Token));
+        }
+        finally { File.Delete(file); }
+    }
+
+    /// <summary>İlk birkaç baytı verip sonra hiç veri göndermeyen (takılan) bağlantı.</summary>
+    private sealed class StallingStream : Stream
+    {
+        private bool _sent;
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
+        {
+            if (!_sent) { _sent = true; buffer.Span[0] = 0x4D; return 1; }
+            await Task.Delay(Timeout.Infinite, ct);
+            return 0;
+        }
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) =>
+            ReadAsync(buffer.AsMemory(offset, count), ct).AsTask();
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => 0; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task LoadModel_SendsEmptyPromptLoad_AndIsBestEffort()
+    {
+        string? body = null, path = null;
+        var (ok, _) = FakeHandler.Create(req =>
+        {
+            path = req.RequestUri!.AbsolutePath;
+            body = req.Content!.ReadAsStringAsync().Result;
+            return FakeHandler.Text("""{"model":"llama3.2","response":"","done":true,"done_reason":"load"}""", HttpStatusCode.OK, "application/json");
+        });
+        Assert.True(await new OllamaSetup(ok, "http://localhost:11434", Env()).LoadModelAsync("llama3.2", TimeSpan.FromSeconds(5)));
+        Assert.Equal("/api/generate", path);
+        Assert.Contains("\"model\":\"llama3.2\"", body);
+        Assert.DoesNotContain("prompt", body);
+
+        // Yavaş yükleme süreyi aşarsa kurulum başarısız sayılmaz, yalnızca false döner.
+        var (slowAsync, _) = FakeHandler.Create(_ => throw new TaskCanceledException());
+        Assert.False(await new OllamaSetup(slowAsync, "http://localhost:11434", Env()).LoadModelAsync("llama3.2", TimeSpan.FromMilliseconds(200)));
+        Assert.False(await new OllamaSetup(Offline(), "http://localhost:11434", Env()).LoadModelAsync("llama3.2", TimeSpan.FromSeconds(5)));
+
+        // Kullanıcı iptali ise yukarı iletilir.
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new OllamaSetup(slowAsync, "http://localhost:11434", Env()).LoadModelAsync("llama3.2", TimeSpan.FromSeconds(5), cts.Token));
+    }
+
+    [Fact]
     public void InstallCommands_AreSilentAndPinned()
     {
         Assert.Contains("--id Ollama.Ollama --exact", OllamaSetup.WingetArguments);

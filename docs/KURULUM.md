@@ -152,12 +152,13 @@ Hız, bilgisayarınızın donanımına (özellikle ekran kartı ve RAM) bağlıd
 
 **Kolay yol (önerilen, terminal gerekmez):** Uygulamada bir paneli **Ollama (yerel)** yapın ve panelde çıkan düğmeye basın:
 
-- **Ollama'yı kur** → Ollama'yı `winget` ile sessizce kurar (winget yoksa resmî kurulum dosyasını ollama.com'dan indirip
-  dijital imzasının "Ollama" tarafından atıldığını doğruladıktan sonra çalıştırır), başlatır ve modeli indirir.
+- **Ollama'yı kur** → resmî kurulum dosyasını (~2 GB) ollama.com'dan ilerleme çubuğuyla indirir, dijital imzasının
+  "Ollama Inc." tarafından atıldığını doğruladıktan sonra sessizce kurar (bu olmazsa `winget` ile dener), başlatır ve modeli indirir.
 - **Başlat** → kurulu ama kapalı Ollama'yı arka planda başlatır. Ollama kuruluysa uygulama bunu kendisi de yapar.
 - **Modeli indir** → seçili modeli ilerleme çubuğuyla indirir.
 
-Yönetici izni gerekmez (Ollama kullanıcı klasörüne kurulur: `%LOCALAPPDATA%\Programs\Ollama`). En az 5 GB boş alan gerekir.
+Yönetici izni gerekmez (Ollama kullanıcı klasörüne kurulur: `%LOCALAPPDATA%\Programs\Ollama`). Kurulum sırasında yaklaşık 8 GB boş alan gerekir; sonrasında Ollama yaklaşık 4 GB + model yer kaplar.
+İnternet hızına göre toplam 10–30 dakika sürer (gerçek denemede kurulum dosyası + 2 GB'lık model yaklaşık 25 dakika sürdü).
 Başka bir model indirmek için panelde model adını yazıp **Modeli indir**'e basın ya da **Ayarlar → Sunucu Adresleri →
 Ollama'yı kur / model indir…** düğmesini kullanın.
 

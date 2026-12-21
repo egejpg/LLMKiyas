@@ -86,6 +86,12 @@ public static class OllamaSetupFlow
             {
                 progress.Report(new OllamaProgress(Loc.T("Ollama.Step.PullPrepare")));
                 await setup.PullModelAsync(model, progress, ct);
+
+                // Yeni indirilen bir modelin ilk yüklenişi uzun sürer (gerçek denemede RTX 5060'ta 60 sn'yi aştı ve ilk
+                // karşılaştırma zaman aşımına düştü; sonraki yüklemeler ~4,5 sn). Bu yüzden modeli burada, karşılaştırmanın
+                // zaman aşımından bağımsız olarak belleğe alıyoruz.
+                progress.Report(new OllamaProgress(Loc.T("Ollama.Step.Load")));
+                await setup.LoadModelAsync(model, TimeSpan.FromMinutes(5), ct);
             }
             return true;
         }

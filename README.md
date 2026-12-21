@@ -64,7 +64,7 @@ Ayrıntılı belgeler:
 | 📝 | **Prompt şablonları** | 12 hazır test promptu (kod, mantık, çeviri, özet, JSON…) ve kendi şablonlarını kaydetme. |
 | 🌐 | **Türkçe / English** | Arayüz iki dillidir; araç çubuğundaki **TR/EN** düğmesiyle yeniden başlatmadan anında değişir. İlk açılışta Windows dili algılanır. Hazır şablonlar, hata mesajları, raporlar ve sayı biçimleri de dile uyar. |
 | 🌗 | **Koyu / açık tema** | Windows 11 Fluent görünümü; pencere daralınca paneller otomatik olarak alt alta dizilir. |
-| 🦙 | **Tek tıkla yerel model** | Ollama kurulu değilse panelde **Ollama'yı kur**, kapalıysa **Başlat**, model yoksa **Modeli indir** düğmesi çıkar. Terminal gerekmez: kurulum (winget veya imzası doğrulanan resmî kurulum dosyası), başlatma ve model indirme ilerleme çubuğuyla uygulamanın içinden yapılır. |
+| 🦙 | **Tek tıkla yerel model** | Ollama kurulu değilse panelde **Ollama'yı kur**, kapalıysa **Başlat**, model yoksa **Modeli indir** düğmesi çıkar. Terminal gerekmez: kurulum (dijital imzası doğrulanan resmî kurulum dosyası, olmazsa winget), başlatma ve model indirme ilerleme çubuğuyla uygulamanın içinden yapılır. |
 | 🛡️ | **Hata dayanıklılığı** | Bir model hata verse de diğerleri çalışır; hatalar seçili dilde ve çözüm önerili gösterilir. |
 
 ---
@@ -123,7 +123,7 @@ Bir panelin sağlayıcısını **Ollama (yerel)** yapın. Uygulama durumu kendis
 
 | Durum | Düğme | Ne yapar? |
 |---|---|---|
-| Ollama kurulu değil | **Ollama'yı kur** | Ollama'yı Windows Paket Yöneticisi (`winget`) ile sessizce kurar; winget yoksa resmî kurulum dosyasını ollama.com'dan indirir, **dijital imzasını doğrular** ve kurar. Ardından başlatır ve modeli indirir. Yönetici izni gerekmez. |
+| Ollama kurulu değil | **Ollama'yı kur** | Resmî kurulum dosyasını (~2 GB) ollama.com'dan ilerleme çubuğuyla indirir, **dijital imzasının "Ollama Inc." tarafından atıldığını doğrular** ve sessizce kurar; bu olmazsa Windows Paket Yöneticisi (`winget`) ile dener. Ardından başlatır ve modeli indirir. Yönetici izni gerekmez. |
 | Kurulu ama kapalı | **Başlat** | Ollama'yı arka planda başlatır (zaten kuruluysa uygulama bunu otomatik de yapar). |
 | Model indirilmemiş | **Modeli indir** | Seçili modeli (ör. `llama3.2`, ~2 GB) ilerleme çubuğuyla indirir. |
 
@@ -276,7 +276,7 @@ GitHub Actions her push'ta projeyi derler, testleri çalıştırır ve tek dosya
 | `Bulunamadı (HTTP 404)` | Model adı yanlış veya kaldırılmış. Paneldeki **⟳** ile güncel listeyi getirin. |
 | `Ollama bu bilgisayarda kurulu değil` / `kurulu ama çalışmıyor` | Paneldeki **Ollama'yı kur** / **Başlat** düğmesine basın. |
 | `"x" modeli henüz indirilmemiş` | Paneldeki **Modeli indir** düğmesine basın. |
-| Ollama kurulumu başarısız | İnternet bağlantısını ve en az 5 GB boş alan olduğunu kontrol edin; olmazsa [ollama.com/download](https://ollama.com/download) adresinden elle kurun. |
+| Ollama kurulumu başarısız | İnternet bağlantısını ve yaklaşık 8 GB boş alan olduğunu kontrol edin; olmazsa [ollama.com/download](https://ollama.com/download) adresinden elle kurun. |
 | `Model token sınırına yanıt yazamadan ulaştı` | Düşünen modeller token harcar; **Maks. token** değerini artırın (ör. 8192). |
 | Kaynak koddan derlerken `NETSDK1045` | .NET 10 SDK kurulu değil: `winget install Microsoft.DotNet.SDK.10` |
 | Windows yeniden kurulduktan sonra anahtarlar kayboldu | DPAPI anahtarları Windows hesabına bağlıdır; anahtarları yeniden girin. |

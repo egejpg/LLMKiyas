@@ -254,7 +254,8 @@ public sealed partial class PanelViewModel : ObservableObject
         {
             if (await OllamaSetupFlow.RunAsync(OllamaSetupFlow.Create(_services), action, model, progress, _setupCts.Token))
             {
-                SetNotice(action == LocalAction.Start ? "Ollama.Done.Started" : "Ollama.Done.Ready", model);
+                // Akış her durumda modeli de hazır hâle getirir (Başlat sonrası eksikse indirir), o yüzden sonuç hep "hazır".
+                SetNotice("Ollama.Done.Ready", model);
                 _fetchedModels.Remove(SelectedProvider.Id); // yeni indirilen model listede görünsün
             }
         }
